@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "car/:slug", "destination": "/car/view/index.html" }
+    { "source": "car/:slug", "destination": "/templates/car-view.html" }
   ]
 }
 

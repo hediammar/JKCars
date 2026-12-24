@@ -27,7 +27,7 @@
   ],
   "functions": {
     "api/car.js": {
-      "includeFiles": "{car/view/index.html,404/index.html,assets/jkcar/config.js,lib/car-render.js}"
+      "includeFiles": "{templates/car-view.html,404/index.html,assets/jkcar/config.js,lib/car-render.js}"
     }
   }
 }
