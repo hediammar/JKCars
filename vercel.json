@@ -1,7 +1,13 @@
 {
   "rewrites": [
-    { "source": "/car/:slug((?!view$)[^/]+)", "destination": "/car/view/" },
-    { "source": "/car/:slug((?!view$)[^/]+)/", "destination": "/car/view/" }
-  ]
+    { "source": "/car/view", "destination": "/api/car" },
+    { "source": "/car/view/", "destination": "/api/car" },
+    { "source": "/car/:slug", "destination": "/api/car?slug=:slug" },
+    { "source": "/car/:slug/", "destination": "/api/car?slug=:slug" }
+  ],
+  "functions": {
+    "api/car.js": {
+      "includeFiles": "{car/view/index.html,404/index.html,assets/jkcar/config.js,lib/car-render.js}"
+    }
+  }
 }
-

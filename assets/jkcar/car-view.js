@@ -1,8 +1,8 @@
 /*
- * JK Car - car page (car/view/?slug=kia-rio, also reachable as /car/kia-rio/ through the rewrite in vercel.json).
- * One template page: everything about the car comes from Supabase (public.cars).
- * Needs config.js + fleet-api.js, loaded BEFORE the Webflow scripts while jQuery's ready is on hold (see fleet-api.js),
- * so the gallery slider and the animations are built on the rendered car. car-booking.js waits for "jkcar:car-ready".
+ * JK Car - car page.
+ * Production HTML is server-rendered (see lib/car-render.js). This script keeps the
+ * booking box, related-car refresh, and Webflow slider startup working after that HTML arrives.
+ * If a page is opened without server-rendered car data, it still loads the car from Supabase.
  */
 (function () {
   "use strict";
@@ -30,15 +30,19 @@
   function notFound(message) {
     root.style.visibility = "visible";
     root.innerHTML = '<div class="w-layout-blockcontainer container w-container"><div class="jk-empty" style="text-align:center;padding:80px 0">' +
-      "<h2>" + esc(message) + '</h2><p><a href="' + esc(new URL("../", location.href).href) + '">See all our cars</a></p></div></div>';
+      "<h2>" + esc(message) + '</h2><p><a href="' + esc(new URL("/car/", location.href).href) + '">See all our cars</a></p></div></div>';
   }
 
   /** "You may also like": the two cars that follow this one in the fleet order */
   function renderRelated(car) {
     var host = q("related");
     var section = document.querySelector("[data-car-related-section]");
-    if (!host || !section) return;
-    F.load().then(function (cars) {
+    if (!host || !section) return Promise.resolve();
+    if (host.children.length) {
+      section.hidden = false;
+      return Promise.resolve();
+    }
+    return F.load().then(function (cars) {
       var i = cars.map(function (c) { return c.id; }).indexOf(car.id);
       var others = [];
       for (var k = 1; k < cars.length && others.length < 2; k++) others.push(cars[(i + k) % cars.length]);
@@ -49,6 +53,13 @@
       section.hidden = false;
       F.localize();
     }).catch(function () { /* the suggestions are optional */ });
+  }
+
+  function finish(car) {
+    root.style.visibility = "visible";
+    window.JKCAR_CAR = car;
+    F.localize();
+    document.dispatchEvent(new CustomEvent("jkcar:car-ready", { detail: car }));
   }
 
   function render(car) {
@@ -81,6 +92,7 @@
       card.setAttribute("data-car-name", car.name);
       card.setAttribute("data-car-price", car.price);
       card.setAttribute("data-car-image", car.image);
+      card.removeAttribute("data-await-car");
     }
 
     q("seat").textContent = car.seats;
@@ -96,26 +108,27 @@
     var galSection = gal.closest(".vehicle-gallery-section");
     if (!car.gallery.length) {
       if (galSection) galSection.hidden = true;
-    } else {
+    } else if (!gal.children.length) {
       gal.innerHTML = car.gallery.map(function (p, i) {
         return '<div class="jkcar-gallery-slide w-slide"><div class="jkcar-gallery-frame"><img src="' + esc(F.asset(p)) + '" loading="' + (i ? "lazy" : "eager") +
           '" alt="' + esc(car.name) + " - photo " + (i + 1) + '" class="jkcar-gallery-image"/></div></div>';
       }).join("");
     }
 
-    renderRelated(car);
-
-    root.style.visibility = "visible";
-    window.JKCAR_CAR = car;
-    F.localize();
-    document.dispatchEvent(new CustomEvent("jkcar:car-ready", { detail: car }));
+    return renderRelated(car).then(function () { finish(car); });
   }
 
   var slug = slugFromUrl();
+  var ssrSlug = document.documentElement.getAttribute("data-car-ssr");
+  if (window.JKCAR_CAR && ssrSlug && ssrSlug === slug) {
+    renderRelated(window.JKCAR_CAR).then(function () { finish(window.JKCAR_CAR); }).then(F.release, F.release);
+    return;
+  }
+
   if (!slug) { notFound("Car not found"); F.release(); return; }
 
   F.bySlug(slug).then(function (car) {
-    if (!car) notFound("Car not found"); else render(car);
+    if (!car) notFound("Car not found"); else return render(car);
   }).catch(function (e) {
     console.error("[JK Car] could not load the car", e);
     notFound("We could not load this car. Please refresh the page.");

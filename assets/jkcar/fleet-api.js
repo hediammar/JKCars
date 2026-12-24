@@ -88,7 +88,7 @@
 
   function href(car, search) {
     var extra = String(search || "").replace(/^\?/, "");
-    return new URL("car/view/", ROOT).href + "?slug=" + encodeURIComponent(car.slug) + (extra ? "&" + extra : "");
+    return new URL("car/" + encodeURIComponent(car.slug) + "/", ROOT).href + (extra ? "?" + extra : "");
   }
 
   /* one card of the car list / home slider (same markup as the Webflow design; no scroll-reveal state) */
