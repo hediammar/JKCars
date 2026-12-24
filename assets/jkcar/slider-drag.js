@@ -36,7 +36,9 @@
       active = false;
       mask.classList.remove("jk-dragging");
       if (moved && Math.abs(dx) >= THRESHOLD) {
-        (dx < 0 ? right : left).click();
+        var rtl = document.documentElement.getAttribute("dir") === "rtl";
+        var goNext = rtl ? dx > 0 : dx < 0;
+        (goNext ? right : left).click();
       }
     }
     window.addEventListener("pointerup", end);

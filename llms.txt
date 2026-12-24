@@ -1,0 +1,16 @@
+# JK Car
+
+JK Car is a car rental agency in Hammamet, Tunisia.
+
+- Website: https://www.carrentalhammamet.com/
+- Address: Avenue Habib Bourguiba, Hammamet 8050, Tunisia
+- Phone: +216 72 123 456, +216 98 765 432
+- Email: info@jkcars.tn
+- Hours: Monday to Saturday, 8:00 AM to 8:00 PM; Sunday, 9:00 AM to 6:00 PM
+
+## Pages
+
+- Rental cars: https://www.carrentalhammamet.com/car/
+- FAQ: https://www.carrentalhammamet.com/faqs/
+- Contact: https://www.carrentalhammamet.com/contact/
+- Airport transfers: https://www.carrentalhammamet.com/airport-transfers/

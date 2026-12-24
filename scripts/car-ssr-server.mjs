@@ -29,7 +29,9 @@ const TYPES = {
   ".mp4": "video/mp4",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
-  ".webmanifest": "application/manifest+json"
+  ".webmanifest": "application/manifest+json",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8"
 };
 
 function isCarRequest(url) {

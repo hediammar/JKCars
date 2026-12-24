@@ -63,13 +63,13 @@
   }
 
   function render(car) {
-    document.title = car.name + " | JK Car";
+    document.title = car.name + " rental in Hammamet | JK Car";
     var desc = car.description || car.name;
     setMeta('meta[name="description"]', desc);
     setMeta('meta[property="og:description"]', desc);
     setMeta('meta[name="twitter:description"]', desc);
-    setMeta('meta[property="og:title"]', car.name + " | JK Car");
-    setMeta('meta[name="twitter:title"]', car.name + " | JK Car");
+    setMeta('meta[property="og:title"]', car.name + " rental in Hammamet | JK Car");
+    setMeta('meta[name="twitter:title"]', car.name + " rental in Hammamet | JK Car");
 
     var img = q("image");
     img.src = F.asset(car.image);

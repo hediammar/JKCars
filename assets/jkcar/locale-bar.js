@@ -10,7 +10,8 @@
     it: "https://img.icons8.com/color/48/italy-circular.png",
     es: "https://img.icons8.com/color/48/spain-circular.png",
     de: "https://img.icons8.com/color/48/germany-circular.png",
-    pl: "https://img.icons8.com/color/48/poland-circular.png"
+    pl: "https://img.icons8.com/color/48/poland-circular.png",
+    ar: "https://img.icons8.com/color/48/tunisia-circular.png"
   };
 
   var CUR_FLAGS = {

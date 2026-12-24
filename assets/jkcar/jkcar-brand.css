@@ -250,3 +250,45 @@ body.jkcar-content-ready > *:not(#jkcar-loader) {
   .jk-map { height: 320px; }
   .jk-section-lead { font-size: 16px; }
 }
+
+/* Homepage collection: cloned track, LTR and RTL, no Webflow slide offsets */
+.car-slider.jk-car-loop {
+  text-align: start;
+  height: 100%;
+  position: static;
+  background: transparent;
+}
+.car-slider.jk-car-loop .car-mask {
+  overflow: visible;
+  white-space: normal;
+  direction: inherit;
+}
+.car-slider.jk-car-loop .jk-car-track {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 50px;
+  width: max-content;
+  will-change: transform;
+}
+.car-slider.jk-car-loop .car-slide {
+  margin: 0;
+  text-align: start;
+  white-space: normal;
+}
+.car-slider.jk-car-loop .car-item {
+  direction: inherit;
+  text-align: start;
+}
+html[dir="rtl"] .car-slider.jk-car-loop .car-item,
+html[dir="rtl"] .car-slider.jk-car-loop .car-slide {
+  direction: rtl;
+  text-align: right;
+}
+.jk-entity-footer { margin: 0 0 18px; color: inherit; }
+.jk-entity-footer p { margin: 0 0 6px; }
+.jk-entity-footer a { color: inherit; }
+.jk-entity-area { padding-top: 20px; }
+.jk-entity-area h2 { margin-bottom: 12px; }
+.jk-hero-lead { max-width: 640px; margin: 12px auto 0; color: #fff; text-align: center; }
+.jk-faq-links { text-align: center; margin: 28px 0; }

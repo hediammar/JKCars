@@ -1,4 +1,19 @@
 /* Language + currency rounded dropdowns with flags */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&display=swap");
+
+html[lang="ar"] body,
+html[lang="ar"] button,
+html[lang="ar"] input,
+html[lang="ar"] textarea,
+html[lang="ar"] select {
+  font-family: "Noto Sans Arabic", "Instrument Sans", system-ui, sans-serif;
+}
+
+html[dir="rtl"] .jk-locale-bar {
+  margin-left: 0;
+  margin-right: 12px;
+}
+
 .jk-locale-bar {
   display: flex;
   align-items: center;

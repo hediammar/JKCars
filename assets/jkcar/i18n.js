@@ -11,7 +11,8 @@
     { code: "it", label: "Italiano", short: "IT" },
     { code: "es", label: "Español", short: "ES" },
     { code: "de", label: "Deutsch", short: "DE" },
-    { code: "pl", label: "Polski", short: "PL" }
+    { code: "pl", label: "Polski", short: "PL" },
+    { code: "ar", label: "العربية", short: "AR" }
   ];
 
   var CURRENCIES = [
@@ -37,10 +38,32 @@
     ready: false
   };
 
+  function langFromUrl() {
+    try {
+      var code = new URLSearchParams(location.search).get("lang");
+      if (code && LANGS.some(function (l) { return l.code === code; })) return code;
+    } catch (e) {}
+    return null;
+  }
+
+  function syncLangUrl(code) {
+    if (window.JKCAR_FORCE_LANG) return;
+    try {
+      var url = new URL(location.href);
+      if (code === "en") url.searchParams.delete("lang");
+      else url.searchParams.set("lang", code);
+      var next = url.pathname + url.search + url.hash;
+      var current = location.pathname + location.search + location.hash;
+      if (next !== current) history.replaceState(null, "", next);
+    } catch (e) {}
+  }
+
   try {
     var savedLang = localStorage.getItem(STORAGE_LANG);
     var savedCur = localStorage.getItem(STORAGE_CUR);
-    if (savedLang && LANGS.some(function (l) { return l.code === savedLang; })) state.lang = savedLang;
+    var urlLang = langFromUrl();
+    if (urlLang) state.lang = urlLang;
+    else if (savedLang && LANGS.some(function (l) { return l.code === savedLang; })) state.lang = savedLang;
     else {
       var nav = (navigator.language || "en").slice(0, 2).toLowerCase();
       if (LANGS.some(function (l) { return l.code === nav; })) state.lang = nav;
@@ -52,6 +75,7 @@
 
   function emit() {
     document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
     document.dispatchEvent(new CustomEvent("jkcar:locale", { detail: { lang: state.lang, currency: state.currency } }));
   }
 
@@ -98,7 +122,7 @@
 
   async function loadDict(lang) {
     try {
-      var res = await fetch(new URL("locales/" + lang + ".json", ASSET_BASE).href + "?v=2", { cache: "no-cache" });
+      var res = await fetch(new URL("locales/" + lang + ".json", ASSET_BASE).href + "?v=4", { cache: "no-cache" });
       if (!res.ok) throw new Error(String(res.status));
       state.dict = await res.json();
       if (lang === "en") window.JKCAR_I18N_EN = state.dict;
@@ -159,16 +183,19 @@
 
   function pageTextMap() {
     return {
-      "Quick and affordable car rentals": "home.hero",
-      "Enjoy flexibility and unbeatable rates with our city car rentals": "home.featuresTitle",
+      "Car rental in Hammamet, Tunisia": "home.hero",
+      "JK Car rents cars in Hammamet, Tunisia. Choose your dates and pick-up place to see the available cars and the total price.": "home.lead",
+      "JK Car rents cars from Hammamet for trips in Tunisia": "home.featuresTitle",
       "Well maintained vehicles": "home.f1Title",
       "All our cars are well-maintained and regularly serviced, ensuring safe and smooth driving.": "home.f1Body",
       "Easy online booking": "home.f2Title",
       "Book your car in minutes with our user-friendly online platform. Fast, simple, and convenient!": "home.f2Body",
       "Affordable pricing": "home.f3Title",
       "Enjoy competitive rates with no hidden fees. Rent the perfect car without breaking the bank.": "home.f3Body",
-      "24/7 support": "home.f4Title",
-      "We're here to assist you anytime, anywhere. Drive with peace of mind knowing help is just a call away.": "home.f4Body",
+      "Hammamet office hours": "home.f4Title",
+      "The Hammamet office is open Monday to Saturday, 8:00 AM to 8:00 PM, and Sunday, 9:00 AM to 6:00 PM. Call +216 72 123 456 or +216 98 765 432.": "home.f4Body",
+      "Where JK Car operates": "home.areaTitle",
+      "JK Car is based at Avenue Habib Bourguiba, Hammamet 8050, Tunisia. The search form offers pick-up in Hammamet, at Enfidha-Hammamet Airport, Tunis-Carthage Airport, and Monastir Airport, and in Tunis, Sousse, Djerba, and Sfax. You can also search other places in Tunisia.": "home.areaBody",
       "Our rental car collection": "home.fleetTitle",
       "View all vehicles": "fleet.viewAll",
       "Rent your car in 3 easy steps": "home.stepsTitle",
@@ -179,25 +206,68 @@
       "Pick up & drive": "home.step3Title",
       "Head to the nearest pickup location and grab your keys. Enjoy a smooth ride through the city with our reliable and well-maintained vehicles.": "home.step3Body",
       "What documents do I need to rent a car?": "faq.q1",
-      "A valid driver's license and a valid ID. Please bring both when you pick up the car, and have your license number ready when you book.": "faq.a1",
+      "You need a valid driver’s license and a valid ID. Please bring both when you pick up the car, and have your license number ready when you book.": "faq.a1",
       "How do I book a car?": "faq.q2",
-      "Use the search box on the homepage: choose your pick-up and return places in Tunisia, then your dates and times. You will see the cars available for that period with the total price. Pick your car and confirm your reservation with us.": "faq.a2",
+      "You book with the search box on the homepage. Choose your pick-up and return places in Tunisia, then your dates and times. You will see the cars available for that period with the total price. Pick your car and confirm your reservation with us.": "faq.a2",
       "Can I return the car at a different place?": "faq.q3",
-      'Yes. In the search box, untick "Return the car at the same location" and choose another return place anywhere in Tunisia.': "faq.a3",
+      'Yes. You can return the car at a different place in Tunisia. In the search box, untick “Return the car at the same location” and choose another return place.': "faq.a3",
       "How is the rental price calculated?": "faq.q4",
-      "The daily price of the car multiplied by the number of rental days, counting the pick-up day and the return day. The total for your dates is shown with each available car.": "faq.a4",
+      "The rental price is the daily price of the car multiplied by the number of rental days, counting the pick-up day and the return day. The total for your dates is shown with each available car.": "faq.a4",
       "Are your cars manual or automatic?": "faq.q5",
-      "All the cars in our fleet have a manual gearbox.": "faq.a5",
+      "Every car in the JK Car fleet has a manual gearbox.": "faq.a5",
       "Why does a car show as not available?": "faq.q6",
-      "It is already booked for part of the dates you selected. Try other dates, or choose one of the other cars available for your period.": "faq.a6",
+      "A car shows as not available when it is already booked for part of the dates you selected. Try other dates, or choose one of the other cars available for your period.": "faq.a6",
       "Insurance, extra drivers, minimum age or travelling abroad?": "faq.q7",
       "These conditions depend on the car and the rental. Contact us before you book and we will confirm everything for your dates.": "faq.a7",
-      "About JK Cars": "about.hero",
-      "Founded in Hammamet, JK Cars has grown to become Tunisia's premier car rental and excursion service. What started as a small family business with just three vehicles has evolved into a comprehensive mobility solution serving thousands of satisfied customers across the country.": "about.lead",
-      "Years Experience": "about.years",
-      "Vehicles in our fleet": "about.fleet",
-      "Happy Clients": "about.clients",
-      Destinations: "about.destinations",
+      "Where can I pick up a JK Car rental?": "faq.q17",
+      "You can pick up a JK Car rental at places listed in the search box, including Hammamet, Enfidha-Hammamet Airport, and Tunis-Carthage Airport.": "faq.a17",
+      "Can I pick up the car at Enfidha-Hammamet or Tunis-Carthage airport?": "faq.q8",
+      "Yes. You can pick up the car at Enfidha-Hammamet Airport or Tunis-Carthage Airport. The search box lists those airports, with Hammamet and other places in Tunisia. Choose the airport, your dates, and the car. Airport transfers are a separate JK Car service with fixed prices.": "faq.a8",
+      "Can I take the rental car to Libya?": "faq.q9",
+      "JK Car does not publish a rule that allows or refuses a trip to Libya. Travel outside Tunisia depends on the car and the rental. Contact JK Car before you book and ask for your dates.": "faq.a9",
+      "Is insurance included?": "faq.q10",
+      "Every rental includes basic insurance covering third-party liability, according to the car pages. Optional cover, such as a collision damage waiver or personal accident insurance, can be added at an extra cost. Confirm the cover for your car before you book.": "faq.a10",
+      "What deposit do you take?": "faq.q11",
+      "JK Car does not publish a deposit amount on this website. The booking page says you pay at the agency when you pick up the car. The car page terms say full payment is required at booking. Contact JK Car before you book to confirm the deposit and the payment method.": "faq.a11",
+      "What is the fuel policy?": "faq.q12",
+      "JK Car does not publish a fuel policy on this website. Ask the agency at pickup how the car should be returned.": "faq.a12",
+      "What is the minimum driver age?": "faq.q13",
+      "JK Car does not publish one minimum driver age for every car on this website. Contact JK Car before you book and confirm the age rule for the car you want.": "faq.a13",
+      "Can someone else drive the car?": "faq.q14",
+      "An extra driver depends on the car and the rental. Contact JK Car before you book and confirm whether another driver can be added for your dates.": "faq.a14",
+      "Are cars available in every season?": "faq.q15",
+      "A car is available when it is free for the dates you choose. A car shows as not available when it is already booked for part of those dates. The website does not publish a separate seasonal rule. Search your dates to see which cars are free.": "faq.a15",
+      "What are the office hours in Hammamet?": "faq.q16",
+      "JK Car in Hammamet is open Monday to Saturday, 8:00 AM to 8:00 PM, and Sunday, 9:00 AM to 6:00 PM. The office is at Avenue Habib Bourguiba, Hammamet 8050, Tunisia.": "faq.a16",
+      "Is it safe to drive in Tunisia as a tourist?": "faq.qt1",
+      "Many visitors drive in Tunisia, including around Hammamet. Town traffic can be busy, and driving at night outside towns needs extra care. Use normal caution, follow local rules, and check your government’s current travel advice.": "faq.at1",
+      "Do I need an international driving permit?": "faq.qt2",
+      "Bring your national driving licence and a passport or ID. An international driving permit is recommended for visitors, especially if the licence is not in French or Arabic.": "faq.at2",
+      "Which side of the road do they drive on in Tunisia?": "faq.qt3",
+      "Tunisia uses right-hand traffic. Drive on the right and overtake on the left.": "faq.at3",
+      "Are toll roads common in Tunisia?": "faq.qt4",
+      "Some motorways in Tunisia are toll roads, including main autoroutes. Many other roads have no toll. Carry cash, because not every booth takes cards.": "faq.at4",
+      "Can I drive a rental car to nearby countries?": "faq.qt5",
+      "Do not assume a rental car can leave Tunisia. Crossing into Libya, Algeria, or another country depends on written permission from the rental company. JK Car has not published that permission, so ask before you plan a border crossing.": "faq.at5",
+      "Where can I buy fuel, and how do I pay?": "faq.qt6",
+      "Fuel stations are common in towns and on main roads, and less frequent on remote desert routes. Fill up before long desert drives. Cash is widely used, and card payment is not guaranteed at every station.": "faq.at6",
+      "What speed limits and traffic rules apply to foreign drivers?": "faq.qt7",
+      "Foreign visitors follow the same road rules as local drivers. Commonly published limits are 50 km/h in built-up areas, 90 km/h on many open roads, and 110 km/h on motorways. Always follow the posted signs. Wear seat belts and do not use a handheld phone while driving.": "faq.at7",
+      "When is the best time to visit, and what are the roads like?": "faq.qt8",
+      "Spring and autumn are popular for driving, with milder weather than midsummer. July and August are hot, especially inland and in the south. Main roads around Hammamet are generally paved. Desert and mountain roads can be narrower or rougher, so check the route before you go.": "faq.at8",
+      "Are there areas I should avoid driving?": "faq.qt9",
+      "Check your government’s current travel advice before you drive. Border areas, including the Libya border region, have been subject to restrictions. Do not enter a zone that advice marks as restricted.": "faq.at9",
+      "Frequently asked questions": "faq.pageTitle",
+      "See all car rental questions": "faq.more",
+      "Renting from JK Car in Hammamet": "faq.jkTitle",
+      "Driving in Tunisia as a visitor": "faq.tnTitle",
+      "These answers are general information about driving in Tunisia. They are not JK Car rental rules.": "faq.tnLead",
+      "About JK Car": "about.hero",
+      "JK Car is a car rental agency founded in Hammamet, Tunisia. The agency rents cars, arranges airport transfers, and offers excursions from Hammamet.": "about.lead",
+      "Office in Tunisia": "about.years",
+      "Rental fleet": "about.fleet",
+      Transfers: "about.clients",
+      Excursions: "about.destinations",
       "Our Story": "about.storyTitle",
       "We understand that exploring Tunisia requires reliable transportation and expert guidance. That's why we've built a company that combines cutting-edge technology with traditional Tunisian hospitality, offering both modern vehicles and authentic cultural experiences.": "about.storyBody",
       "Our mission": "about.missionTitle",
@@ -212,8 +282,8 @@
       "Your satisfaction drives everything we do. We go the extra mile for you.": "about.v3Body",
       "Innovation:": "about.v4Title",
       "Embracing technology to provide seamless booking and rental experiences.": "about.v4Body",
-      "Nationwide Coverage": "about.coverageTitle",
-      "We operate across Tunisia, serving all major cities and tourist destinations": "about.coverageLead",
+      "Pickup places": "about.coverageTitle",
+      "The search form accepts pick-up places across Tunisia. The office is in Hammamet.": "about.coverageLead",
       Cars: "fleet.hero",
       Excursions: "excursions.hero",
       "Explore the rich heritage and stunning landscapes of Tunisia with our curated excursions.": "excursions.lead",
@@ -270,7 +340,8 @@
       "Tunis-Carthage Airport": "transfers.tunis",
       "Enfidha-Hammamet Airport": "transfers.enfidha",
       "Monastir Airport": "transfers.monastir",
-      "Available anytime": "transfers.f1Body",
+      "Office hours": "transfers.f1Title",
+      "Monday to Saturday 8:00 AM to 8:00 PM, Sunday 9:00 AM to 6:00 PM": "transfers.f1Body",
       "Pickup guarantee": "transfers.f2Body",
       "On-time service": "transfers.f3Body",
       "Get in Touch": "contact.hero",
@@ -486,6 +557,7 @@
     if (window.JKCAR_FORCE_LANG) return;
     state.lang = code;
     try { localStorage.setItem(STORAGE_LANG, code); } catch (e) {}
+    syncLangUrl(code);
     await loadDict(code);
     refresh();
   }
@@ -501,6 +573,10 @@
   async function boot() {
     await Promise.all([loadDict(state.lang), loadRates(false)]);
     state.ready = true;
+    if (!window.JKCAR_FORCE_LANG) {
+      try { localStorage.setItem(STORAGE_LANG, state.lang); } catch (e) {}
+      syncLangUrl(state.lang);
+    }
     refresh();
   }
 

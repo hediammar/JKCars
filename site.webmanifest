@@ -1,7 +1,7 @@
 {
   "name": "JK Car",
   "short_name": "JK Car",
-  "description": "Car rentals, excursions and airport transfers in Tunisia",
+  "description": "JK Car rents cars in Hammamet, Tunisia, and offers airport transfers and excursions.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",
