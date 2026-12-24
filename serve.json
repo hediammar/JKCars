@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "car/:slug", "destination": "/car/view/index.html" }
+  ]
+}
+

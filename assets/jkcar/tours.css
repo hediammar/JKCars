@@ -1,0 +1,336 @@
+/* JK Car - Excursions & Airport transfers (builds on booking-search.css form styles + Carent classes) */
+
+/* page lead under the big title */
+.jk-hero-lead {
+  max-width: 640px;
+  margin: 20px auto 0;
+  font-size: 18px;
+  line-height: 1.5em;
+}
+
+/* photos instead of transparent car cut-outs */
+.car-image-wrap.jk-tour-photo {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--border-radius--md, 12px);
+}
+
+.car-image-wrap.jk-tour-photo .car-image {
+  object-fit: cover;
+  object-position: center;
+}
+
+.car-detail-image-wrap.jk-tour-photo {
+  padding: 0;
+  background: transparent;
+}
+
+.car-detail-image-wrap.jk-tour-photo .car-detail-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--border-radius--lg, 20px);
+}
+
+/* excursion cards: destination on its own line, price never wraps */
+.jk-tour-card .car-price-wrap {
+  flex: none;
+  white-space: nowrap;
+}
+
+.jk-tour-card .car-title-wrap {
+  gap: 16px;
+}
+
+.jk-tour-card .grid-car-meta {
+  flex-wrap: wrap;
+  row-gap: 18px;
+}
+
+.jk-tour-card .car-meta-item:first-child {
+  flex: 1 1 100%;
+}
+
+/* detail page: the two group prices */
+.jk-tour-prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin-top: 4px;
+}
+
+.jk-tour-price .text-small {
+  margin-top: 4px;
+}
+
+.jk-tour-quote {
+  width: 100%;
+  margin-top: 30px;
+}
+
+.jk-tour-included {
+  margin-top: 50px;
+}
+
+/* quote forms */
+.jk-tour-form {
+  box-shadow: none;
+  border: 1px solid var(--color--gray-4, #e3e3e3);
+  padding: 24px;
+  gap: 18px;
+  background: var(--color--gray-5, #f6f6f6);
+}
+
+.jk-tour-form .jk-input {
+  background: #fff;
+}
+
+.jk-tour-form .jk-input:hover {
+  border-color: #cfcfcf;
+}
+
+.jk-form-title {
+  margin: 0;
+}
+
+.jk-row-2 {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.jk-tour-form .jk-submit {
+  align-self: flex-start;
+}
+
+.jk-search select option {
+  color: var(--jk-ink, #161618);
+}
+
+.jk-addons {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.jk-addons legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+}
+
+.jk-addon {
+  width: 100%;
+}
+
+.jk-addon span {
+  flex: 1;
+}
+
+.jk-addon em {
+  font-style: normal;
+  font-weight: 500;
+  color: #5c5c5c;
+  font-size: 14px;
+}
+
+.jk-total {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color--gray-4, #e3e3e3);
+}
+
+.jk-total-label {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.jk-total-note {
+  margin-top: 4px;
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.4em;
+  color: #5c5c5c;
+}
+
+.jk-total-value {
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* transfer page */
+.jk-transfer-quote {
+  margin-top: 0;
+}
+
+.jk-transfer-quote .jk-tour-form {
+  padding: 36px;
+  gap: 22px;
+}
+
+.jk-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.jk-rate {
+  cursor: default;
+}
+
+.jk-rate .car-price-wrap {
+  flex: none;
+  white-space: nowrap;
+}
+
+.jk-rate .car-title-wrap {
+  gap: 16px;
+}
+
+@media (max-width: 991px) {
+  .jk-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .car-detail-image-wrap.jk-tour-photo .car-detail-image {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 640px) {
+  .jk-tour-form,
+  .jk-transfer-quote .jk-tour-form {
+    padding: 18px;
+  }
+
+  .jk-total {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .jk-total-value {
+    font-size: 32px;
+  }
+
+  .jk-tour-form .jk-submit {
+    align-self: stretch;
+    justify-content: space-between;
+  }
+
+  .jk-tour-form .jk-submit .button-icon-text-wrap {
+    flex: 1;
+  }
+
+  .jk-hero-lead {
+    font-size: 16px;
+  }
+}
+
+/* excursion / transfer: automatic vehicle rules */
+.jk-vehicle-note {
+  margin: -6px 0 0;
+  font-size: 13px;
+  color: #5c5c5c;
+}
+
+.jk-tour-form select:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+/* transfer contact: WhatsApp = country code + number under one label */
+.jk-field-whatsapp > label {
+  display: block;
+  margin: 0 0 6px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.jk-whatsapp {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(118px, 0.55fr) minmax(0, 1.45fr);
+  gap: 10px;
+}
+
+.jk-input-prefix {
+  padding-left: 10px;
+  gap: 6px;
+}
+
+.jk-input-prefix input[type="text"] {
+  padding-left: 4px;
+  min-width: 0;
+}
+
+.jk-prefix-flag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  line-height: 0;
+}
+
+.jk-flag {
+  display: block;
+  width: 22px;
+  height: 16px;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.jk-flag-lg {
+  width: 26px;
+  height: 18px;
+  flex: none;
+}
+
+.jk-whatsapp .jk-suggest {
+  z-index: 40;
+  left: 0;
+  right: auto;
+  width: min(320px, 100vw - 48px);
+}
+
+.jk-whatsapp .jk-suggest-item {
+  gap: 12px;
+}
+
+.jk-input-area {
+  height: auto;
+  min-height: 96px;
+  align-items: stretch;
+  padding: 12px 0;
+}
+
+.jk-input-area textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 72px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--jk-ink, #161618);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  outline: 0;
+  resize: vertical;
+}
+
+@media (max-width: 640px) {
+  .jk-whatsapp {
+    grid-template-columns: minmax(110px, 0.7fr) minmax(0, 1.3fr);
+  }
+}

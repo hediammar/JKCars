@@ -1,0 +1,126 @@
+/* JK Car - mobile-first, app-like layer for the public site.
+ * Loaded last on every page. Everything below only applies to phones and tablets (max-width: 991px);
+ * desktop keeps the original Webflow layout untouched. */
+
+:root {
+  --jk-tab-h: 66px;
+  --jk-nav-h: 52px;
+  --jk-safe-b: env(safe-area-inset-bottom, 0px);
+  --jk-safe-t: env(safe-area-inset-top, 0px);
+}
+
+.jk-tabbar { display: none; }
+
+@media (max-width: 991px) {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a, button, [role="button"], input, select, label, .w-slider-arrow-left, .w-slider-arrow-right { touch-action: manipulation; }
+
+  /* ---------- header: compact, sticky, frosted ---------- */
+  .navbar {
+    position: sticky; top: 0; z-index: 1100;
+    padding: calc(var(--jk-safe-t) + 8px) 0 8px;
+    background: rgba(255, 255, 255, 0.84);
+    -webkit-backdrop-filter: saturate(1.8) blur(18px); backdrop-filter: saturate(1.8) blur(18px);
+    border-bottom: 1px solid rgba(22, 22, 24, 0.07);
+  }
+  .navbar .container-full { padding-left: 16px; padding-right: 16px; max-width: none; }
+  .grid-nav { grid-template-columns: auto minmax(0, 1fr) !important; column-gap: 10px; }
+  .header-logo { height: 34px; max-width: 120px; }
+  .right-nav { justify-content: flex-end; min-width: 0; padding: 0; border: 0; background: transparent; }
+  .menu-button, .w-nav-overlay { display: none !important; }
+  .jk-locale-bar { margin-left: 0; gap: 6px; }
+  .jk-dd-btn { height: 36px; }
+  .jk-dd-opt { min-height: 44px; font-size: 14px; }
+  .jk-dd-menu { border-radius: 18px; }
+
+  /* home hero sits under the frosted header */
+  .hero-bg-section { margin-top: calc(-1 * (var(--jk-nav-h) + var(--jk-safe-t))) !important; padding: 0 !important; }
+  .hero-bg-wrapper { border-radius: 0 0 28px 28px !important; padding: calc(var(--jk-nav-h) + var(--jk-safe-t) + 120px) 16px 28px !important; }
+
+  /* ---------- floating tab bar ---------- */
+  .jk-tabbar {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
+    position: fixed; left: 0; right: 0; margin: 0 auto; bottom: calc(10px + var(--jk-safe-b));
+    width: min(560px, calc(100% - 20px)); box-sizing: border-box; z-index: 1200; padding: 6px; border-radius: 28px;
+    background: rgba(255, 255, 255, 0.86);
+    -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 12px 34px rgba(22, 22, 24, 0.22), 0 2px 8px rgba(22, 22, 24, 0.08), inset 0 1px 0 #fff;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+  .jk-tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 54px; padding: 6px 2px; border-radius: 22px; color: #161618; text-decoration: none;
+    font: 600 11px/1.1 var(--font-family--body, "Instrument Sans", system-ui, sans-serif); letter-spacing: -0.01em;
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+  .jk-tab svg { width: 24px; height: 24px; flex: none; opacity: 0.85; }
+  .jk-tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jk-tab.is-active { background: var(--color--primary-1, #fdde35); box-shadow: 0 4px 12px rgba(253, 222, 53, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+  .jk-tab:active { transform: scale(0.94); }
+  .jk-tab:focus-visible { outline: 2px solid #161618; outline-offset: 2px; }
+  body.jk-kbd .jk-tabbar { transform: translateY(160%); opacity: 0; pointer-events: none; }
+  body.jk-flow .jk-tabbar { display: none; }
+  body.jk-flow .footer-wrapper { padding-bottom: calc(var(--jk-safe-b) + 36px); }
+
+  /* ---------- rhythm & typography ---------- */
+  body { font-size: 16px; line-height: 1.5; }
+  .section-spacing { padding-top: 48px; padding-bottom: 48px; }
+  .section-spacing-bottom { padding-bottom: 48px; }
+  .container { padding-left: 16px; padding-right: 16px; }
+  .footer-wrapper { border-radius: 28px 28px 0 0; padding-bottom: calc(var(--jk-tab-h) + var(--jk-safe-b) + 44px); }
+  .footer-link { display: inline-block; padding: 6px 0; }
+
+  /* ---------- touch controls ---------- */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+  .jk-input { min-height: 54px; }
+  .jk-submit, .button-icon, .button, .w-button { min-height: 54px; }
+  .jk-submit:active, .button-icon:active { transform: scale(0.98); }
+  .jk-suggest-item { min-height: 56px; }
+  .w-slider-arrow-left, .w-slider-arrow-right { min-width: 44px; min-height: 44px; }
+  .w-slider-dot { width: 12px; height: 12px; margin: 0 6px 6px; }
+
+  /* ---------- cards ---------- */
+  .car-item, .jk-tour-card { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+  .car-item:active { transform: scale(0.985); }
+  .car-item { border-radius: 24px; }
+
+  /* ---------- booking flow: sticky thumb-zone actions ---------- */
+  .jk-book { max-width: none; }
+  .jk-steps { margin: 20px 0 14px; }
+  .jk-step-label { display: none; }
+  .jk-book-panel { padding: 20px 16px; border-radius: 24px; }
+  .jk-book-form .jk-row-phone { grid-template-columns: 124px minmax(0, 1fr); gap: 10px; }
+  .jk-book-form .jk-row-2 { grid-template-columns: 1fr; }
+  .jk-id-option { flex: 1 1 130px; min-height: 50px; justify-content: center; }
+  .jk-book-actions {
+    position: sticky; bottom: calc(var(--jk-safe-b) + 10px); z-index: 30; margin: 22px -4px 0; padding: 10px; gap: 10px; flex-wrap: nowrap;
+    border-radius: 22px; background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+    border: 1px solid rgba(22, 22, 24, 0.08); box-shadow: 0 12px 30px rgba(22, 22, 24, 0.18);
+  }
+  .jk-book-actions .jk-submit { min-width: 0; }
+  .jk-btn-ghost { min-height: 54px; min-width: 0; padding: 0 20px; }
+  .jk-confirm-actions > * { flex: 1 1 100%; }
+  .jk-confirm-id { display: block; }
+}
+
+@media (max-width: 767px) {
+  .section-spacing { padding-top: 40px; padding-bottom: 40px; }
+  .section-spacing-bottom { padding-bottom: 40px; }
+  .hero-bg-title { font-size: 36px; line-height: 1.08; }
+}
+
+@media (max-width: 380px) {
+  .jk-tab { font-size: 10.5px; }
+  .jk-dd-code { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .jk-tabbar, .jk-tab { transition: none; }
+}

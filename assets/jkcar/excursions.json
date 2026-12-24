@@ -1,0 +1,120 @@
+[
+  {
+    "id": "1",
+    "slug": "tunis-medina-carthage-heritage-tour",
+    "title": "Tunis Medina & Carthage Heritage Tour",
+    "destination": "Tunis & Carthage",
+    "description": "Explore the historic heart of Tunisia through the UNESCO-listed Medina of Tunis and the ancient ruins of Carthage.",
+    "duration": "Full Day",
+    "price": 270,
+    "price3": 360,
+    "highlights": [
+      "UNESCO World Heritage Medina",
+      "Ancient Carthage Ruins",
+      "Bardo Museum Visit"
+    ],
+    "included": [
+      "Transportation",
+      "Museum Entrance"
+    ],
+    "image": "assets/excursion/tunis_medina.jpg"
+  },
+  {
+    "id": "2",
+    "slug": "sousse-city-medina",
+    "title": "Sousse City & Medina",
+    "destination": "Sousse",
+    "description": "Discover Sousse: wander through its historic medina and visit the old palace.",
+    "duration": "Half Day",
+    "price": 240,
+    "price3": 320,
+    "highlights": [
+      "Sousse Palace",
+      "Medina"
+    ],
+    "included": [
+      "Transportation"
+    ],
+    "image": "assets/excursion/sousse.jpg"
+  },
+  {
+    "id": "3",
+    "slug": "sousse-monastir",
+    "title": "Sousse & Monastir",
+    "destination": "Sousse/Monastir",
+    "description": "Discover the charming city of Monastir, known for its beautiful beaches and historic sites.",
+    "duration": "Half Day",
+    "price": 290,
+    "price3": 360,
+    "highlights": [
+      "Sousse Palace",
+      "Medina"
+    ],
+    "included": [
+      "Transportation"
+    ],
+    "image": "assets/excursion/monastir.avif"
+  },
+  {
+    "id": "4",
+    "slug": "kairouan-el-jem-colosseum",
+    "title": "Kairouan & El Jem Colosseum",
+    "destination": "Kairouan & El Jem",
+    "description": "Visit the holy city of Kairouan and the impressive Roman amphitheater of El Jem, both UNESCO World Heritage sites.",
+    "duration": "Full Day",
+    "price": 360,
+    "price3": 420,
+    "highlights": [
+      "Great Mosque of Kairouan",
+      "El Jem Roman Amphitheater",
+      "Traditional Carpet Workshops",
+      "Local Market Experience"
+    ],
+    "included": [
+      "Transportation",
+      "Entrance Fees"
+    ],
+    "image": "assets/excursion/eljem.jpg"
+  },
+  {
+    "id": "5",
+    "slug": "dougga-roman-ruins-exploration",
+    "title": "Dougga Roman Ruins Exploration",
+    "destination": "Dougga",
+    "description": "Step back in time at Tunisia's best-preserved Roman city, featuring temples, theaters, and stunning mosaics.",
+    "duration": "Half Day",
+    "price": 480,
+    "price3": 600,
+    "highlights": [
+      "Capitol Temple",
+      "Roman Theater",
+      "Ancient Mosaics",
+      "Panoramic Valley Views"
+    ],
+    "included": [
+      "Transportation",
+      "Entrance Ticket"
+    ],
+    "image": "assets/excursion/dougga.avif"
+  },
+  {
+    "id": "6",
+    "slug": "friguia-zoo-park",
+    "title": "Friguia Zoo Park",
+    "destination": "Friguia Zoo Park",
+    "description": "Visit the Friguia Zoo Park, one of the largest zoos in Tunisia, and see a variety of animals from around the world.",
+    "duration": "Half Day",
+    "price": 240,
+    "price3": 320,
+    "highlights": [
+      "Zoo Park",
+      "Animal Shows",
+      "Interactive Exhibits",
+      "Playgrounds"
+    ],
+    "included": [
+      "Transportation"
+    ],
+    "image": "assets/excursion/friguia.jpg"
+  }
+]

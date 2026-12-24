@@ -1,0 +1,534 @@
+/**
+ * JK Car — language + currency.
+ * Base prices are always TND. EUR/USD/GBP are live conversions, rounded UP to the next 5.
+ */
+(function () {
+  "use strict";
+
+  var LANGS = [
+    { code: "en", label: "English", short: "EN" },
+    { code: "fr", label: "Français", short: "FR" },
+    { code: "it", label: "Italiano", short: "IT" },
+    { code: "es", label: "Español", short: "ES" },
+    { code: "de", label: "Deutsch", short: "DE" },
+    { code: "pl", label: "Polski", short: "PL" }
+  ];
+
+  var CURRENCIES = [
+    { code: "TND", symbol: "DT", label: "TND" },
+    { code: "EUR", symbol: "€", label: "EUR" },
+    { code: "USD", symbol: "$", label: "USD" },
+    { code: "GBP", symbol: "£", label: "GBP" }
+  ];
+
+  var FALLBACK_RATES = { TND: 1, EUR: 0.3, USD: 0.32, GBP: 0.25 };
+  var STORAGE_LANG = "jkcar_lang";
+  var STORAGE_CUR = "jkcar_currency";
+
+  var SCRIPT = document.currentScript && document.currentScript.src;
+  var ASSET_BASE = SCRIPT ? new URL(".", SCRIPT).href : "/assets/jkcar/";
+
+  var state = {
+    lang: "en",
+    currency: "TND",
+    dict: {},
+    rates: Object.assign({}, FALLBACK_RATES),
+    ratesAt: 0,
+    ready: false
+  };
+
+  try {
+    var savedLang = localStorage.getItem(STORAGE_LANG);
+    var savedCur = localStorage.getItem(STORAGE_CUR);
+    if (savedLang && LANGS.some(function (l) { return l.code === savedLang; })) state.lang = savedLang;
+    else {
+      var nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+      if (LANGS.some(function (l) { return l.code === nav; })) state.lang = nav;
+    }
+    if (savedCur && CURRENCIES.some(function (c) { return c.code === savedCur; })) state.currency = savedCur;
+  } catch (e) {}
+  /* Pages can pin a language (the back office is French only) without touching the saved visitor preference. */
+  if (window.JKCAR_FORCE_LANG && LANGS.some(function (l) { return l.code === window.JKCAR_FORCE_LANG; })) state.lang = window.JKCAR_FORCE_LANG;
+
+  function emit() {
+    document.documentElement.lang = state.lang;
+    document.dispatchEvent(new CustomEvent("jkcar:locale", { detail: { lang: state.lang, currency: state.currency } }));
+  }
+
+  function t(key, vars) {
+    var s = state.dict[key];
+    if (s == null && state.lang !== "en") s = (window.JKCAR_I18N_EN || {})[key];
+    if (s == null) s = key;
+    if (vars) {
+      Object.keys(vars).forEach(function (k) {
+        s = String(s).split("{" + k + "}").join(String(vars[k]));
+      });
+    }
+    return s;
+  }
+
+  /** Round UP to the next multiple of 5 (52→55, 57→60, 55→55). */
+  function ceilTo5(n) {
+    if (!isFinite(n) || n <= 0) return 0;
+    return Math.ceil(n / 5) * 5;
+  }
+
+  function convertFromTnd(amountTnd) {
+    var n = Number(amountTnd) || 0;
+    if (state.currency === "TND") return Math.round(n);
+    var rate = state.rates[state.currency] || FALLBACK_RATES[state.currency] || 1;
+    return ceilTo5(n * rate);
+  }
+
+  function money(amountTnd, opts) {
+    opts = opts || {};
+    var cur = CURRENCIES.filter(function (c) { return c.code === state.currency; })[0] || CURRENCIES[0];
+    var value = convertFromTnd(amountTnd);
+    if (opts.plus) {
+      if (!value) return "+0 " + cur.symbol;
+      return "+" + value + " " + cur.symbol;
+    }
+    return value + " " + cur.symbol;
+  }
+
+  function curSymbol() {
+    var cur = CURRENCIES.filter(function (c) { return c.code === state.currency; })[0];
+    return cur ? cur.symbol : "DT";
+  }
+
+  async function loadDict(lang) {
+    try {
+      var res = await fetch(new URL("locales/" + lang + ".json", ASSET_BASE).href + "?v=2", { cache: "no-cache" });
+      if (!res.ok) throw new Error(String(res.status));
+      state.dict = await res.json();
+      if (lang === "en") window.JKCAR_I18N_EN = state.dict;
+      else if (!window.JKCAR_I18N_EN) {
+        try {
+          var enRes = await fetch(new URL("locales/en.json", ASSET_BASE).href + "?v=1");
+          if (enRes.ok) window.JKCAR_I18N_EN = await enRes.json();
+        } catch (e2) {}
+      }
+    } catch (e) {
+      console.warn("[JKCAR] locale load failed", lang, e);
+      state.dict = window.JKCAR_I18N_EN || {};
+    }
+  }
+
+  async function loadRates(force) {
+    if (!force && state.ratesAt && Date.now() - state.ratesAt < 60 * 60 * 1000) return;
+    var urls = [
+      "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/tnd.json",
+      "https://latest.currency-api.pages.dev/v1/currencies/tnd.json"
+    ];
+    for (var i = 0; i < urls.length; i++) {
+      try {
+        var res = await fetch(urls[i], { cache: "no-cache" });
+        if (!res.ok) continue;
+        var data = await res.json();
+        var tnd = data.tnd || data.TND;
+        if (!tnd) continue;
+        state.rates = {
+          TND: 1,
+          EUR: Number(tnd.eur) || FALLBACK_RATES.EUR,
+          USD: Number(tnd.usd) || FALLBACK_RATES.USD,
+          GBP: Number(tnd.gbp) || FALLBACK_RATES.GBP
+        };
+        state.ratesAt = Date.now();
+        try { localStorage.setItem("jkcar_rates", JSON.stringify({ rates: state.rates, at: state.ratesAt })); } catch (e) {}
+        return;
+      } catch (e) {}
+    }
+  }
+
+  try {
+    var cached = JSON.parse(localStorage.getItem("jkcar_rates") || "null");
+    if (cached && cached.rates && cached.at && Date.now() - cached.at < 24 * 60 * 60 * 1000) {
+      state.rates = cached.rates;
+      state.ratesAt = cached.at;
+    }
+  } catch (e) {}
+
+  function normText(s) {
+    return String(s || "")
+      .replace(/[\u2018\u2019\u201A\u2032]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\u00A0/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function pageTextMap() {
+    return {
+      "Quick and affordable car rentals": "home.hero",
+      "Enjoy flexibility and unbeatable rates with our city car rentals": "home.featuresTitle",
+      "Well maintained vehicles": "home.f1Title",
+      "All our cars are well-maintained and regularly serviced, ensuring safe and smooth driving.": "home.f1Body",
+      "Easy online booking": "home.f2Title",
+      "Book your car in minutes with our user-friendly online platform. Fast, simple, and convenient!": "home.f2Body",
+      "Affordable pricing": "home.f3Title",
+      "Enjoy competitive rates with no hidden fees. Rent the perfect car without breaking the bank.": "home.f3Body",
+      "24/7 support": "home.f4Title",
+      "We're here to assist you anytime, anywhere. Drive with peace of mind knowing help is just a call away.": "home.f4Body",
+      "Our rental car collection": "home.fleetTitle",
+      "View all vehicles": "fleet.viewAll",
+      "Rent your car in 3 easy steps": "home.stepsTitle",
+      "Choose your car": "home.step1Title",
+      "Browse our wide selection of vehicles, from compact city cars to spacious SUVs. Pick the perfect ride that suits your needs.": "home.step1Body",
+      "Book online": "home.step2Title",
+      "Reserve your car in just a few clicks with our user-friendly booking system. Select your dates, and locations, and confirm your reservation instantly.": "home.step2Body",
+      "Pick up & drive": "home.step3Title",
+      "Head to the nearest pickup location and grab your keys. Enjoy a smooth ride through the city with our reliable and well-maintained vehicles.": "home.step3Body",
+      "What documents do I need to rent a car?": "faq.q1",
+      "A valid driver's license and a valid ID. Please bring both when you pick up the car, and have your license number ready when you book.": "faq.a1",
+      "How do I book a car?": "faq.q2",
+      "Use the search box on the homepage: choose your pick-up and return places in Tunisia, then your dates and times. You will see the cars available for that period with the total price. Pick your car and confirm your reservation with us.": "faq.a2",
+      "Can I return the car at a different place?": "faq.q3",
+      'Yes. In the search box, untick "Return the car at the same location" and choose another return place anywhere in Tunisia.': "faq.a3",
+      "How is the rental price calculated?": "faq.q4",
+      "The daily price of the car multiplied by the number of rental days, counting the pick-up day and the return day. The total for your dates is shown with each available car.": "faq.a4",
+      "Are your cars manual or automatic?": "faq.q5",
+      "All the cars in our fleet have a manual gearbox.": "faq.a5",
+      "Why does a car show as not available?": "faq.q6",
+      "It is already booked for part of the dates you selected. Try other dates, or choose one of the other cars available for your period.": "faq.a6",
+      "Insurance, extra drivers, minimum age or travelling abroad?": "faq.q7",
+      "These conditions depend on the car and the rental. Contact us before you book and we will confirm everything for your dates.": "faq.a7",
+      "About JK Cars": "about.hero",
+      "Founded in Hammamet, JK Cars has grown to become Tunisia's premier car rental and excursion service. What started as a small family business with just three vehicles has evolved into a comprehensive mobility solution serving thousands of satisfied customers across the country.": "about.lead",
+      "Years Experience": "about.years",
+      "Vehicles in our fleet": "about.fleet",
+      "Happy Clients": "about.clients",
+      Destinations: "about.destinations",
+      "Our Story": "about.storyTitle",
+      "We understand that exploring Tunisia requires reliable transportation and expert guidance. That's why we've built a company that combines cutting-edge technology with traditional Tunisian hospitality, offering both modern vehicles and authentic cultural experiences.": "about.storyBody",
+      "Our mission": "about.missionTitle",
+      "Our mission is simple: to provide transparent, affordable, and exceptional service that makes your journey through Tunisia unforgettable. From the Mediterranean coast to the Sahara Desert, we're with you every mile of the way.": "about.missionBody",
+      "Our Values": "about.valuesTitle",
+      "The principles that guide everything we do.": "about.valuesLead",
+      "Trust & Safety:": "about.v1Title",
+      "Your safety is our top priority. All vehicles undergo rigorous maintenance checks.": "about.v1Body",
+      "Excellence:": "about.v2Title",
+      "We strive for excellence in every aspect of our service delivery.": "about.v2Body",
+      "Customer First:": "about.v3Title",
+      "Your satisfaction drives everything we do. We go the extra mile for you.": "about.v3Body",
+      "Innovation:": "about.v4Title",
+      "Embracing technology to provide seamless booking and rental experiences.": "about.v4Body",
+      "Nationwide Coverage": "about.coverageTitle",
+      "We operate across Tunisia, serving all major cities and tourist destinations": "about.coverageLead",
+      Cars: "fleet.hero",
+      Excursions: "excursions.hero",
+      "Explore the rich heritage and stunning landscapes of Tunisia with our curated excursions.": "excursions.lead",
+      Destination: "tour.meta.destination",
+      Duration: "tour.meta.duration",
+      Group: "tour.meta.group",
+      "Full Day": "tour.fullDay",
+      "Half Day": "tour.halfDay",
+      "1-7 persons": "tour.groupSize",
+      "1-3 persons": "tour.persons13",
+      "4-7 persons": "tour.persons47",
+      Highlights: "tour.highlights",
+      "What's included": "tour.included",
+      "You may also like": "tour.alsoLike",
+      Transportation: "tour.inc.transport",
+      "Museum Entrance": "tour.inc.museum",
+      "Entrance Fees": "tour.inc.fees",
+      "Entrance Ticket": "tour.inc.ticket",
+      "Tunis Medina & Carthage Heritage Tour": "tour.tunis-medina-carthage-heritage-tour.title",
+      "Explore the historic heart of Tunisia through the UNESCO-listed Medina of Tunis and the ancient ruins of Carthage.": "tour.tunis-medina-carthage-heritage-tour.description",
+      "Tunis & Carthage": "tour.tunis-medina-carthage-heritage-tour.destination",
+      "UNESCO World Heritage Medina": "tour.tunis-medina-carthage-heritage-tour.h1",
+      "Ancient Carthage Ruins": "tour.tunis-medina-carthage-heritage-tour.h2",
+      "Bardo Museum Visit": "tour.tunis-medina-carthage-heritage-tour.h3",
+      "Sousse City & Medina": "tour.sousse-city-medina.title",
+      "Discover Sousse: wander through its historic medina and visit the old palace.": "tour.sousse-city-medina.description",
+      "Sousse Palace": "tour.sousse-city-medina.h1",
+      Medina: "tour.sousse-city-medina.h2",
+      "Sousse & Monastir": "tour.sousse-monastir.title",
+      "Discover the charming city of Monastir, known for its beautiful beaches and historic sites.": "tour.sousse-monastir.description",
+      "Sousse/Monastir": "tour.sousse-monastir.destination",
+      "Kairouan & El Jem Colosseum": "tour.kairouan-el-jem-colosseum.title",
+      "Visit the holy city of Kairouan and the impressive Roman amphitheater of El Jem, both UNESCO World Heritage sites.": "tour.kairouan-el-jem-colosseum.description",
+      "Kairouan & El Jem": "tour.kairouan-el-jem-colosseum.destination",
+      "Great Mosque of Kairouan": "tour.kairouan-el-jem-colosseum.h1",
+      "El Jem Roman Amphitheater": "tour.kairouan-el-jem-colosseum.h2",
+      "Traditional Carpet Workshops": "tour.kairouan-el-jem-colosseum.h3",
+      "Local Market Experience": "tour.kairouan-el-jem-colosseum.h4",
+      "Dougga Roman Ruins Exploration": "tour.dougga-roman-ruins-exploration.title",
+      "Step back in time at Tunisia's best-preserved Roman city, featuring temples, theaters, and stunning mosaics.": "tour.dougga-roman-ruins-exploration.description",
+      "Capitol Temple": "tour.dougga-roman-ruins-exploration.h1",
+      "Roman Theater": "tour.dougga-roman-ruins-exploration.h2",
+      "Ancient Mosaics": "tour.dougga-roman-ruins-exploration.h3",
+      "Panoramic Valley Views": "tour.dougga-roman-ruins-exploration.h4",
+      "Friguia Zoo Park": "tour.friguia-zoo-park.title",
+      "Visit the Friguia Zoo Park, one of the largest zoos in Tunisia, and see a variety of animals from around the world.": "tour.friguia-zoo-park.description",
+      "Zoo Park": "tour.friguia-zoo-park.h1",
+      "Animal Shows": "tour.friguia-zoo-park.h2",
+      "Interactive Exhibits": "tour.friguia-zoo-park.h3",
+      Playgrounds: "tour.friguia-zoo-park.h4",
+      "Airport transfers": "transfers.hero",
+      "Reliable and comfortable airport pickup and drop-off services across Tunisia.": "transfers.lead",
+      "Our transfer rates": "transfers.ratesTitle",
+      "Tunis-Carthage Airport": "transfers.tunis",
+      "Enfidha-Hammamet Airport": "transfers.enfidha",
+      "Monastir Airport": "transfers.monastir",
+      "Available anytime": "transfers.f1Body",
+      "Pickup guarantee": "transfers.f2Body",
+      "On-time service": "transfers.f3Body",
+      "Get in Touch": "contact.hero",
+      "Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.": "contact.lead",
+      "Contact Information": "contact.infoTitle",
+      Phone: "contact.phone",
+      Email: "contact.email",
+      Address: "contact.address",
+      "Business Hours": "contact.hours",
+      "Monday - Saturday: 8:00 AM - 8:00 PM": "contact.hoursWeek",
+      "Sunday: 9:00 AM - 6:00 PM": "contact.hoursSun",
+      "Your Name": "contact.name",
+      "Email Address": "contact.emailLabel",
+      "Phone number": "contact.phoneLabel",
+      Message: "contact.message",
+      "Send Message": "contact.send",
+      "Thank you for your message! We will get back to you soon.": "contact.success",
+      "Oops! Something went wrong while submitting the form.": "contact.error",
+      "Thank you! Your submission has been received!": "footer.formThanks",
+      Seat: "fleet.seat",
+      Gearbox: "fleet.gearbox",
+      Luggage: "fleet.luggage",
+      Manual: "common.manual",
+      Automatic: "common.automatic"
+    };
+  }
+
+  function applyMappedLeaf(el, map) {
+    if (!el || el.children.length) return false;
+    var raw = el.getAttribute("data-i18n-src");
+    if (raw == null) {
+      raw = normText(el.textContent);
+      el.setAttribute("data-i18n-src", raw);
+    } else {
+      raw = normText(raw);
+    }
+    if (!raw) return false;
+
+    var bags = raw.match(/^(\d+)\s+bags$/i);
+    if (bags) {
+      el.textContent = bags[1] + " " + t("fleet.bags");
+      return true;
+    }
+
+    if (/^Sedan for 1-3\./i.test(raw) || el.getAttribute("data-i18n-key") === "transfers.rateNote") {
+      el.setAttribute("data-i18n-key", "transfers.rateNote");
+      el.textContent = t("transfers.rateNote", { amount: money(60) });
+      return true;
+    }
+
+    var key = map[raw];
+    if (!key) return false;
+    el.textContent = t(key);
+    return true;
+  }
+
+  function applyStaticText() {
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (!key) return;
+      var val = t(key);
+      if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+        if (el.hasAttribute("data-i18n-placeholder")) el.placeholder = val;
+        else el.value = val;
+      } else {
+        el.textContent = val;
+      }
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-placeholder");
+      if (key) el.placeholder = t(key);
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-aria");
+      if (key) el.setAttribute("aria-label", t(key));
+    });
+
+    var navMap = {
+      Home: "nav.home",
+      About: "nav.about",
+      Fleet: "nav.fleet",
+      Cars: "nav.fleet",
+      Excursions: "nav.excursions",
+      "Airport Transfers": "nav.transfers",
+      Contact: "nav.contact",
+      FAQs: "nav.faqs",
+      "Terms & Conditions": "nav.terms",
+      "Privacy Policy": "nav.privacy",
+      Pages: "footer.pages",
+      "Subscribe to our newsletter": "footer.subscribe",
+      "Subscribe!": "footer.subscribeBtn",
+      "Enter your email address": "footer.emailPlaceholder"
+    };
+    document.querySelectorAll(".nav-link, .footer-link, .footer-title, .footer-subscribe-wrap h2, .footer-form input[type=submit], .footer-form-wrap input[type=submit], input.button-submit").forEach(function (el) {
+      var fromDom = el.tagName === "INPUT" ? (el.value || "") : (el.textContent || "");
+      var raw = normText(el.getAttribute("data-i18n-src") || fromDom);
+      if (!el.getAttribute("data-i18n-src")) el.setAttribute("data-i18n-src", raw);
+      var key = navMap[normText(el.getAttribute("data-i18n-src"))] || navMap[raw];
+      if (key) {
+        if (el.tagName === "INPUT") el.value = t(key);
+        else el.textContent = t(key);
+      }
+    });
+    document.querySelectorAll(".footer-form input[type=email], .footer-form-wrap input[type=email], input.w-input[placeholder], textarea.w-input[placeholder], textarea[placeholder]").forEach(function (el) {
+      if (!el.getAttribute("data-i18n-ph-src")) el.setAttribute("data-i18n-ph-src", el.placeholder || "");
+      var ph = normText(el.getAttribute("data-i18n-ph-src"));
+      if (ph === "Enter your email address") el.placeholder = t("footer.emailPlaceholder");
+      if (ph === "Tell us how we can help you...") el.placeholder = t("contact.messagePh");
+    });
+
+    var map = pageTextMap();
+    var contentSel = [
+      "h1", "h2", "h3", "h4", "h5", "p", "label",
+      ".hero-bg-title", ".feature-title", ".step-title", ".accordion-title",
+      ".car-hero-title", ".car-detail-title", ".car-detail-description", ".car-title",
+      ".jk-hero-lead", ".jk-section-lead", ".mission-title", ".heading-lg", ".heading-h5",
+      ".text-small", ".car-meta-value", ".car-category-text", ".button-icon-text",
+      ".contaact-meta-title", ".value-list-title",
+      ".success-message div", ".error-message div",
+      "input[type=submit].w-button"
+    ].join(",");
+
+    document.querySelectorAll(contentSel).forEach(function (el) {
+      if (el.closest(".nav-menu, .footer-link-wrap, .jk-locale-bar, script, style")) return;
+      if (el.matches("h2.no-margin-bottom") && normText(el.getAttribute("data-i18n-src") || el.textContent) === "FAQs") {
+        if (!el.getAttribute("data-i18n-src")) el.setAttribute("data-i18n-src", "FAQs");
+        el.textContent = t("home.faqTitle");
+        return;
+      }
+      if (el.tagName === "INPUT") {
+        var rawBtn = normText(el.getAttribute("data-i18n-src") || el.value || "");
+        if (!el.getAttribute("data-i18n-src")) el.setAttribute("data-i18n-src", rawBtn);
+        if (map[rawBtn]) el.value = t(map[rawBtn]);
+        if (el.getAttribute("data-wait")) {
+          if (!el.getAttribute("data-i18n-wait-src")) el.setAttribute("data-i18n-wait-src", el.getAttribute("data-wait"));
+          if (normText(el.getAttribute("data-i18n-wait-src")) === "Please wait...") {
+            el.setAttribute("data-wait", t("contact.wait"));
+          }
+        }
+        return;
+      }
+      applyMappedLeaf(el, map);
+    });
+
+    // About values: <li><span class="value-list-title">…</span> body</li>
+    document.querySelectorAll("li.value-list-item").forEach(function (li) {
+      var titleEl = li.querySelector(".value-list-title");
+      if (!titleEl) return;
+      var titleSrc = normText(titleEl.getAttribute("data-i18n-src") || titleEl.textContent);
+      if (!titleEl.getAttribute("data-i18n-src")) titleEl.setAttribute("data-i18n-src", titleSrc);
+      var titleKey = map[titleSrc];
+      var bodyKey =
+        titleSrc.indexOf("Trust") === 0 ? "about.v1Body" :
+        titleSrc.indexOf("Excellence") === 0 ? "about.v2Body" :
+        titleSrc.indexOf("Customer") === 0 ? "about.v3Body" :
+        titleSrc.indexOf("Innovation") === 0 ? "about.v4Body" : null;
+      if (!titleKey || !bodyKey) return;
+      li.innerHTML = "";
+      var span = document.createElement("span");
+      span.className = "value-list-title";
+      span.setAttribute("data-i18n-src", titleSrc);
+      span.textContent = t(titleKey);
+      li.appendChild(span);
+      li.appendChild(document.createTextNode(" " + t(bodyKey)));
+    });
+
+    // Sousse destination place name only (keep as-is if already proper noun key missing)
+    document.querySelectorAll(".car-meta-value, .car-category-text").forEach(function (el) {
+      var raw = normText(el.getAttribute("data-i18n-src") || "");
+      if (raw === "Sousse") el.textContent = t("tour.sousse-city-medina.destination");
+      if (raw === "Dougga") el.textContent = t("tour.dougga-roman-ruins-exploration.destination");
+      if (raw === "Friguia Zoo Park") el.textContent = t("tour.friguia-zoo-park.destination");
+    });
+  }
+
+  function applyPrices() {
+    document.querySelectorAll("[data-tnd]").forEach(function (el) {
+      var n = Number(el.getAttribute("data-tnd"));
+      if (!isFinite(n)) return;
+      var suffix = el.getAttribute("data-tnd-suffix") || "";
+      var prefix = el.getAttribute("data-tnd-prefix") || "";
+      el.textContent = prefix + money(n) + suffix;
+    });
+
+    document.querySelectorAll(".car-rent-price, .jk-tour-price h2, .jk-rate .car-rent-price, h2.car-price").forEach(function (el) {
+      if (el.hasAttribute("data-tnd")) return;
+      var m = String(el.textContent || "").match(/(\d+(?:[.,]\d+)?)\s*DT/i);
+      if (!m) return;
+      el.setAttribute("data-tnd", m[1].replace(",", "."));
+      el.textContent = money(el.getAttribute("data-tnd"));
+    });
+    document.querySelectorAll(".car-rent-text").forEach(function (el) {
+      var src = normText(el.getAttribute("data-i18n-src") || el.textContent || "");
+      if (!el.getAttribute("data-i18n-src")) el.setAttribute("data-i18n-src", src);
+      if (/per day/i.test(src)) el.textContent = t("money.perDay");
+      else if (/per group/i.test(src)) el.textContent = t("money.perGroup");
+      else if (/per transfer/i.test(src)) el.textContent = t("money.perTransfer");
+    });
+
+    document.querySelectorAll("[data-i18n-key='transfers.rateNote']").forEach(function (el) {
+      el.textContent = t("transfers.rateNote", { amount: money(60) });
+    });
+  }
+
+  function refresh() {
+    applyStaticText();
+    applyPrices();
+    emit();
+  }
+
+  async function setLang(code) {
+    if (!LANGS.some(function (l) { return l.code === code; })) return;
+    if (window.JKCAR_FORCE_LANG) return;
+    state.lang = code;
+    try { localStorage.setItem(STORAGE_LANG, code); } catch (e) {}
+    await loadDict(code);
+    refresh();
+  }
+
+  async function setCurrency(code) {
+    if (!CURRENCIES.some(function (c) { return c.code === code; })) return;
+    state.currency = code;
+    try { localStorage.setItem(STORAGE_CUR, code); } catch (e) {}
+    if (code !== "TND") await loadRates(false);
+    refresh();
+  }
+
+  async function boot() {
+    await Promise.all([loadDict(state.lang), loadRates(false)]);
+    state.ready = true;
+    refresh();
+  }
+
+  window.JKCAR = window.JKCAR || {};
+  Object.assign(window.JKCAR, {
+    LANGS: LANGS,
+    CURRENCIES: CURRENCIES,
+    t: t,
+    money: money,
+    convertFromTnd: convertFromTnd,
+    ceilTo5: ceilTo5,
+    curSymbol: curSymbol,
+    getLang: function () { return state.lang; },
+    getCurrency: function () { return state.currency; },
+    getRates: function () { return Object.assign({}, state.rates); },
+    setLang: setLang,
+    setCurrency: setCurrency,
+    refreshLocale: refresh,
+    ready: function () { return state.ready; },
+    whenReady: function (cb) {
+      if (state.ready) cb();
+      else document.addEventListener("jkcar:locale", function onFirst() {
+        document.removeEventListener("jkcar:locale", onFirst);
+        cb();
+      });
+    }
+  });
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();

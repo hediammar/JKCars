@@ -1,0 +1,530 @@
+/* JK Car - booking onboarding (Complete Booking). Builds on booking-search.css field styles. */
+
+.jk-book {
+  --jk-yellow: var(--color--primary-1, #fdde35);
+  --jk-ink: var(--color--black, #161618);
+  --jk-field: #f4f4f4;
+  --jk-line: #e3e3e3;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.jk-book-lead {
+  max-width: 540px;
+  margin: 12px auto 0;
+  text-align: center;
+  color: #5c5c5c;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* ---------- steps ---------- */
+.jk-steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 36px 0 18px;
+  list-style: none;
+  padding: 0;
+}
+
+.jk-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #9a9a9a;
+}
+
+.jk-step-dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  background: #ececec;
+  color: #6b6b6b;
+  font-weight: 600;
+  font-size: 15px;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.jk-step.is-active,
+.jk-step.is-done {
+  color: var(--jk-ink);
+}
+
+.jk-step.is-active .jk-step-dot {
+  background: var(--jk-yellow);
+  color: var(--jk-ink);
+  box-shadow: 0 0 0 3px rgba(253, 222, 53, 0.35);
+}
+
+.jk-step.is-done .jk-step-dot {
+  background: var(--jk-ink);
+  color: #fff;
+}
+
+.jk-step-label {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.jk-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: #ececec;
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+
+.jk-progress > span {
+  display: block;
+  height: 100%;
+  width: 25%;
+  background: var(--jk-yellow);
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+/* ---------- panel ---------- */
+.jk-book-panel {
+  background: #fff;
+  border: 1px solid var(--jk-line);
+  border-radius: var(--border-radius--lg, 20px);
+  padding: 28px 28px 24px;
+}
+
+.jk-book-panel h2 {
+  margin: 0 0 20px;
+  font-size: 26px;
+}
+
+.jk-book-panel[hidden] {
+  display: none !important;
+}
+
+/* ---------- summary ---------- */
+.jk-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--jk-field);
+}
+
+.jk-summary-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.jk-summary-img {
+  width: 120px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #fff;
+  flex: none;
+}
+
+.jk-summary-img--icon {
+  display: grid;
+  place-content: center;
+  font-size: 36px;
+  color: var(--jk-ink);
+}
+
+.jk-summary-head h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.jk-summary-head p {
+  margin: 0;
+  color: #5c5c5c;
+  font-size: 14px;
+}
+
+.jk-summary-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.jk-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.jk-summary-row span {
+  color: #5c5c5c;
+}
+
+.jk-summary-row b {
+  font-weight: 600;
+  text-align: right;
+}
+
+.jk-summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #dfdfdf;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.jk-summary-total strong {
+  font-size: 26px;
+  color: var(--jk-ink);
+}
+
+/* ---------- form fields (reuse search look) ---------- */
+.jk-book-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.jk-book-form .jk-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.jk-book-form .jk-row-phone {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.7fr) minmax(0, 1.3fr);
+  gap: 12px;
+}
+
+.jk-book-form .jk-field > label {
+  display: block;
+  margin: 0 0 6px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.jk-book-form .jk-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--jk-field);
+  border: 1.5px solid transparent;
+  border-radius: var(--border-radius--md, 10px);
+  height: 54px;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.jk-book-form .jk-input:focus-within {
+  background: #fff;
+  border-color: var(--jk-ink);
+  box-shadow: 0 0 0 3px rgba(253, 222, 53, 0.55);
+}
+
+.jk-book-form input,
+.jk-book-form select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--jk-ink);
+  font: inherit;
+  font-size: 15px;
+  outline: 0;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.jk-book-form select {
+  cursor: pointer;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23666' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+.jk-id-type {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.jk-id-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--jk-field);
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 14px;
+  border: 1.5px solid transparent;
+  user-select: none;
+}
+
+.jk-id-option:has(input:checked) {
+  background: #fff;
+  border-color: var(--jk-ink);
+  box-shadow: 0 0 0 3px rgba(253, 222, 53, 0.45);
+}
+
+.jk-id-option input {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid #9a9a9a;
+  border-radius: 50%;
+  display: inline-grid;
+  place-content: center;
+}
+
+.jk-id-option input::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--jk-ink);
+  transform: scale(0);
+  transition: transform 0.12s;
+}
+
+.jk-id-option input:checked {
+  border-color: var(--jk-ink);
+  background: var(--jk-yellow);
+}
+
+.jk-id-option input:checked::after {
+  transform: scale(1);
+}
+
+/* ---------- payment ---------- */
+.jk-pay-card {
+  display: flex;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #f3faf5;
+  border: 1px solid #cfe8d6;
+}
+
+.jk-pay-card h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.jk-pay-card p {
+  margin: 0 0 10px;
+  color: #3d5a45;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.jk-pay-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: #4a5c50;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jk-pay-ico {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #fff;
+  display: grid;
+  place-content: center;
+  color: #1f6b3a;
+}
+
+.jk-pay-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--jk-field);
+  font-weight: 600;
+}
+
+.jk-pay-total strong {
+  font-size: 26px;
+}
+
+.jk-pay-total small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+  color: #5c5c5c;
+  font-size: 13px;
+}
+
+/* ---------- actions ---------- */
+.jk-book-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.jk-book-actions .jk-submit {
+  flex: 1;
+  justify-content: space-between;
+  min-width: 180px;
+}
+
+.jk-book-actions .jk-submit .button-icon-text-wrap {
+  flex: 1;
+}
+
+.jk-btn-ghost {
+  appearance: none;
+  border: 1.5px solid #d4d4d4;
+  background: #fff;
+  color: var(--jk-ink);
+  border-radius: 999px;
+  padding: 14px 22px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  min-width: 120px;
+}
+
+.jk-btn-ghost:hover {
+  border-color: var(--jk-ink);
+}
+
+.jk-book .jk-error {
+  margin: 0;
+}
+
+/* ---------- confirmation ---------- */
+.jk-confirm {
+  text-align: center;
+  padding: 12px 8px 4px;
+}
+
+.jk-confirm-badge {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  background: var(--jk-yellow);
+  color: var(--jk-ink);
+  font-size: 40px;
+  line-height: 1;
+  box-shadow: 0 12px 30px rgba(253, 222, 53, 0.35);
+}
+
+.jk-confirm h2 {
+  margin: 0 0 8px;
+}
+
+.jk-confirm > p {
+  margin: 0 auto 22px;
+  max-width: 460px;
+  color: #5c5c5c;
+}
+
+.jk-confirm-id {
+  display: inline-block;
+  padding: 16px 28px;
+  border-radius: 14px;
+  background: var(--jk-field);
+  margin-bottom: 18px;
+}
+
+.jk-confirm-id span {
+  display: block;
+  font-size: 13px;
+  color: #5c5c5c;
+  margin-bottom: 4px;
+}
+
+.jk-confirm-id b {
+  font-size: 28px;
+  letter-spacing: 0.02em;
+}
+
+.jk-confirm-note {
+  max-width: 460px;
+  margin: 0 auto 22px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #fff8d6;
+  border: 1px solid #f0dd7a;
+  color: #5a4b00;
+  font-size: 14px;
+  text-align: left;
+}
+
+.jk-confirm-note.is-ok {
+  background: #f3faf5;
+  border-color: #cfe8d6;
+  color: #1f6b3a;
+}
+
+.jk-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+@media (max-width: 767px) {
+  .jk-book-panel {
+    padding: 22px 18px;
+  }
+
+  .jk-step-label {
+    display: none;
+  }
+
+  .jk-step-dot {
+    width: 38px;
+    height: 38px;
+  }
+
+  .jk-book-form .jk-row-2,
+  .jk-book-form .jk-row-phone {
+    grid-template-columns: 1fr;
+  }
+
+  .jk-summary-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .jk-summary-img {
+    width: 100%;
+    height: 160px;
+  }
+
+  .jk-book-panel h2 {
+    font-size: 22px;
+  }
+}

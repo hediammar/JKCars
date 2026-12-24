@@ -1,0 +1,646 @@
+/* JK Car - booking search box + search results */
+
+.jk-search-host {
+  width: 100%;
+  position: relative;
+}
+
+.jk-search [hidden] {
+  display: none !important;
+}
+
+.jk-search {
+  --jk-yellow: var(--color--primary-1, #fdde35);
+  --jk-ink: var(--color--black, #161618);
+  --jk-field: #f4f4f4;
+  --jk-line: #e3e3e3;
+  background: #fff;
+  color: var(--jk-ink);
+  border-radius: var(--border-radius--lg, 20px);
+  padding: 22px 24px 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+  font-family: var(--font-family--body, Arial, sans-serif);
+}
+
+.jk-search label,
+.jk-search .jk-same span {
+  font-size: 14px;
+}
+
+.jk-row {
+  display: grid;
+  gap: 16px;
+}
+
+.jk-row-places {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.jk-row-dates {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+.jk-field {
+  position: relative;
+  min-width: 0;
+}
+
+.jk-field > label {
+  display: block;
+  margin: 0 0 6px;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  color: var(--jk-ink);
+}
+
+.jk-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--jk-field);
+  border: 1.5px solid transparent;
+  border-radius: var(--border-radius--md, 10px);
+  height: 54px;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.jk-input:hover {
+  border-color: #cfcfcf;
+}
+
+.jk-input:focus-within {
+  background: #fff;
+  border-color: var(--jk-ink);
+  box-shadow: 0 0 0 3px rgba(253, 222, 53, 0.55);
+}
+
+.jk-ico {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.jk-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.jk-ico-lead {
+  margin-left: 14px;
+  color: #6b6b6b;
+}
+
+.jk-search input[type="text"],
+.jk-search input[type="email"],
+.jk-search input[type="tel"],
+.jk-search input[type="date"],
+.jk-search input[type="number"],
+.jk-search select,
+.jk-search textarea {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--jk-ink);
+  font: inherit;
+  font-size: 15px;
+  outline: 0;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* kill the browser "cadre" / autofill inner frame on email & tel */
+.jk-search input[type="email"],
+.jk-search input[type="tel"] {
+  border-radius: 0;
+}
+
+.jk-search input:-webkit-autofill,
+.jk-search input:-webkit-autofill:hover,
+.jk-search input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  box-shadow: 0 0 0 1000px #fff inset;
+  transition: background-color 99999s ease-out;
+}
+
+.jk-search select {
+  cursor: pointer;
+  padding-right: 8px;
+}
+
+.jk-search input::placeholder {
+  color: #8a8a8a;
+}
+
+.jk-clear {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #6b6b6b;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.jk-clear:hover {
+  background: #e6e6e6;
+  color: var(--jk-ink);
+}
+
+.jk-when {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.5fr) minmax(112px, 1fr);
+  gap: 8px;
+}
+
+.jk-same {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  margin: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.jk-same input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid #9a9a9a;
+  border-radius: 6px;
+  background: #fff;
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.jk-same input::after {
+  content: "";
+  width: 10px;
+  height: 6px;
+  border-left: 2.5px solid var(--jk-ink);
+  border-bottom: 2.5px solid var(--jk-ink);
+  transform: rotate(-45deg) translate(1px, -1px) scale(0);
+  transition: transform 0.12s;
+}
+
+.jk-same input:checked {
+  background: var(--jk-yellow);
+  border-color: var(--jk-ink);
+}
+
+.jk-same input:checked::after {
+  transform: rotate(-45deg) translate(1px, -1px) scale(1);
+}
+
+.jk-same input:focus-visible {
+  outline: 3px solid rgba(253, 222, 53, 0.9);
+  outline-offset: 2px;
+}
+
+/* Submit button: same look & hover motion as the template's "View all vehicles" (.button-icon) */
+.jk-submit {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  align-self: end;
+  justify-self: start;
+  font-family: var(--font-family--body, inherit);
+}
+
+.jk-submit .button-icon-text-wrap {
+  padding: 14px 20px;
+}
+
+.jk-submit .button-icon-text {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+}
+
+.jk-submit .button-icon-text.two {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transform: translateY(100%);
+}
+
+.jk-submit .button-icon-image,
+.jk-submit .button-icon-hover-icon {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jk-submit .button-icon-hover-icon {
+  transform: translate(-30px, 30px);
+}
+
+.jk-submit:hover .button-icon-text.one,
+.jk-submit:focus-visible .button-icon-text.one {
+  transform: translateY(-100%);
+}
+
+.jk-submit:hover .button-icon-text.two,
+.jk-submit:focus-visible .button-icon-text.two {
+  transform: translateY(0);
+}
+
+.jk-submit:hover .button-icon-image,
+.jk-submit:focus-visible .button-icon-image {
+  transform: translate(30px, -30px);
+}
+
+.jk-submit:hover .button-icon-hover-icon,
+.jk-submit:focus-visible .button-icon-hover-icon {
+  transform: translate(0, 0);
+}
+
+.jk-submit:active {
+  transform: translateY(1px);
+}
+
+.jk-submit:focus-visible {
+  outline: 3px solid var(--jk-ink);
+  outline-offset: 2px;
+}
+.jk-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fdecea;
+  color: #a4281d;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.jk-duration {
+  margin: -4px 0 0;
+  font-size: 13px;
+  color: #5c5c5c;
+}
+
+/* suggestions */
+.jk-suggest {
+  position: absolute;
+  z-index: 60;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--jk-line);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+}
+
+.jk-suggest-head {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+}
+
+.jk-suggest-msg {
+  padding: 14px 12px;
+  font-size: 14px;
+  color: #6b6b6b;
+}
+
+.jk-suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.jk-suggest-item:hover,
+.jk-suggest-item.is-active {
+  background: #f4f4f4;
+}
+
+.jk-suggest-item .jk-ico {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 50%;
+  background: #f0f0f0;
+  color: var(--jk-ink);
+}
+
+.jk-suggest-item.is-active .jk-ico,
+.jk-suggest-item:hover .jk-ico {
+  background: var(--jk-yellow);
+}
+
+.jk-suggest-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.jk-suggest-text b {
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jk-suggest-text small {
+  font-size: 12.5px;
+  color: #777;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jk-locate .jk-ico {
+  background: var(--jk-yellow);
+}
+
+/* compact variant (results page) */
+.jk-search--compact {
+  box-shadow: none;
+  border: 1px solid #e3e3e3;
+  padding: 18px 20px;
+}
+
+/* ---------- homepage hero ---------- */
+.hero-bg-wrapper {
+  overflow: visible;
+}
+
+.hero-bg-image-overlay {
+  border-radius: inherit;
+}
+
+/* the template narrows the hero text column to 43-80%: the search box needs the full width */
+.hero-bg-wrap {
+  z-index: 5;
+  width: 100%;
+}
+
+.hero-bg-title {
+  max-width: 760px;
+}
+
+.hero-bg-wrap .jk-search-host {
+  max-width: 1120px;
+}
+
+@media (min-width: 992px) {
+  .hero-bg-wrapper {
+    padding-top: 210px;
+    padding-bottom: 70px;
+  }
+}
+
+/* ---------- search results page ---------- */
+.jk-results-section .jk-search-host {
+  margin-top: 26px;
+}
+
+.jk-results-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: 0 0 28px;
+}
+
+.jk-results-meta h2 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.jk-results-meta p {
+  margin: 0;
+  color: #5c5c5c;
+}
+
+.jk-car-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #dfdfdf;
+  font-size: 15px;
+}
+
+.jk-car-total b {
+  font-size: 20px;
+  color: var(--color--black, #161618);
+}
+
+.jk-car--unavailable {
+  position: relative;
+  pointer-events: none;
+}
+
+.jk-car--unavailable .car-image,
+.jk-car--unavailable .car-title-wrap,
+.jk-car--unavailable .grid-car-meta,
+.jk-car--unavailable .jk-car-total {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.jk-badge {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 2;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color--black, #161618);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.jk-subhead {
+  margin: 48px 0 24px;
+  font-size: 22px;
+}
+
+.jk-empty {
+  padding: 48px 24px;
+  border: 1px dashed #c9c9c9;
+  border-radius: 20px;
+  text-align: center;
+  color: #4a4a4a;
+}
+
+.jk-empty h3 {
+  margin: 0 0 8px;
+  color: var(--color--black, #161618);
+}
+
+.jk-notice {
+  margin: 0 0 22px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fff8d6;
+  border: 1px solid #f0dd7a;
+  color: #5a4b00;
+  font-size: 14px;
+}
+
+.jk-skeleton {
+  height: 420px;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #f1f1f1 25%, #e8e8e8 37%, #f1f1f1 63%);
+  background-size: 400% 100%;
+  animation: jk-shimmer 1.3s ease infinite;
+}
+
+@keyframes jk-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 991px) {
+  .jk-row-dates {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .jk-submit {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    justify-content: space-between;
+  }
+
+  .jk-submit .button-icon-text-wrap {
+    flex: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .jk-search {
+    padding: 16px;
+    gap: 12px;
+    border-radius: 16px;
+  }
+
+  .jk-row-places,
+  .jk-row-dates {
+    grid-template-columns: 1fr;
+  }
+
+  .jk-input {
+    height: 50px;
+  }
+
+  .jk-suggest {
+    max-height: 260px;
+  }
+}
+
+/* ---------- "Book this car" box on a car page ---------- */
+.jk-book-card {
+  width: 100%;
+  margin: 28px 0;
+}
+
+.jk-book-card > h3 {
+  margin: 0 0 14px;
+}
+
+.jk-search--card {
+  box-shadow: none;
+  border: 1px solid #e3e3e3;
+  padding: 20px;
+}
+
+.jk-search--card .jk-row-places,
+.jk-search--card .jk-row-dates {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.jk-search--card .jk-submit {
+  justify-self: stretch;
+  justify-content: space-between;
+}
+
+.jk-search--card .jk-submit .button-icon-text-wrap {
+  flex: 1;
+}
+
+.jk-search--card .jk-duration {
+  display: none;
+}
+
+.jk-quote {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f4f4f4;
+  font-size: 14px;
+}
+
+.jk-quote-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.jk-quote-row b {
+  font-size: 20px;
+  color: var(--color--black, #161618);
+}
+
+.jk-quote-status {
+  margin-top: 6px;
+  color: #5c5c5c;
+}
+
+.jk-quote.is-free .jk-quote-status {
+  color: #1f6b3a;
+  font-weight: 500;
+}
+
+.jk-quote.is-busy {
+  background: #fdecea;
+}
+
+.jk-quote.is-busy .jk-quote-status {
+  color: #a4281d;
+  font-weight: 500;
+}
+
+.jk-quote[hidden] {
+  display: none;
+}

@@ -1,0 +1,252 @@
+/* JK Car branding overrides */
+.header-logo,
+.footer-logo {
+  height: 40px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+}
+
+/* Fleet covers: transparent PNGs sit on the card (gray-5), not a white plate */
+.car-image-wrap {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--border-radius--md, 12px);
+  background-color: transparent !important;
+}
+
+.car-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background-color: transparent !important;
+}
+
+/* Homepage hero: Hammamet view */
+.hero-bg-wrapper {
+  background-image: url("./hero-hammamet.jpg");
+  background-position: 50% 60%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* bright white walls sit under the title: darken the lower part for legibility */
+.hero-bg-image-overlay {
+  opacity: 1;
+  background-color: transparent;
+  background-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.1) 0%,
+    rgba(0, 0, 0, 0.25) 35%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
+}
+
+/* Vehicle gallery carousel (detail pages) */
+.jkcar-gallery-slider {
+  position: relative;
+  height: auto;
+  background: transparent;
+}
+
+.jkcar-gallery-frame {
+  height: 520px;
+  margin: 0 4px;
+  border-radius: var(--border-radius--lg, 20px);
+  overflow: hidden;
+  background-color: #f5f5f5;
+}
+
+.jkcar-gallery-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.jkcar-gallery-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  top: 0;
+  bottom: 0;
+  margin: auto 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  font-size: 0;
+}
+
+.jkcar-gallery-arrow-icon {
+  width: 26px;
+  height: auto;
+}
+
+.jkcar-gallery-nav {
+  position: static;
+  margin-top: 20px;
+  padding-top: 0;
+}
+
+.jkcar-gallery-slider .w-slider-dot {
+  background: #cfcfcf;
+  width: 10px;
+  height: 10px;
+  margin: 0 5px;
+}
+
+.jkcar-gallery-slider .w-slider-dot.w-active {
+  background: #111;
+}
+
+@media (max-width: 767px) {
+  .jkcar-gallery-frame {
+    height: 300px;
+  }
+
+  .jkcar-gallery-arrow {
+    width: 40px;
+    height: 40px;
+    margin: auto 10px;
+  }
+}
+
+/* Loading screen (from old JKCars site) */
+#jkcar-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 800ms ease-in-out;
+}
+
+#jkcar-loader.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#jkcar-loader.is-hidden {
+  display: none;
+}
+
+#jkcar-loader video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#jkcar-loader .jkcar-loader-logo {
+  max-width: 80%;
+  max-height: 80%;
+  object-fit: contain;
+  animation: jkcarFadeInScale 0.8s ease-out, jkcarPulse 2s ease-in-out infinite;
+}
+
+@keyframes jkcarFadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes jkcarPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+body.jkcar-loading {
+  overflow: hidden;
+}
+
+body.jkcar-content-hidden > *:not(#jkcar-loader):not(script):not(style):not(link) {
+  opacity: 0;
+}
+
+body.jkcar-content-ready > *:not(#jkcar-loader) {
+  opacity: 1;
+  transition: opacity 800ms ease-in-out;
+}
+
+
+/* hide webflow promos */
+.w-webflow-badge,
+.access-paas,
+.more-templates {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Drag-to-slide (slider-drag.js) */
+.w-slider-mask.jk-draggable { cursor: grab; touch-action: pan-y; }
+.w-slider-mask.jk-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.w-slider-mask.jk-draggable img { -webkit-user-drag: none; }
+
+/* longer menu (Excursions, Airport Transfers): keep every label on one line */
+.nav-link.w-nav-link { white-space: nowrap; }
+
+/* About: nationwide coverage chips, section lead; Contact: map */
+.jk-section-lead {
+  max-width: 640px;
+  margin: 16px auto 0;
+  font-size: 18px;
+  line-height: 1.5em;
+}
+
+.jk-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.jk-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: var(--border-radius--md, 12px);
+  background-color: var(--color--gray-5, #f6f6f6);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.jk-chip-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.jk-map {
+  height: 420px;
+  overflow: hidden;
+  border-radius: var(--border-radius--lg, 20px);
+  background-color: var(--color--gray-5, #f6f6f6);
+}
+
+.jk-map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 767px) {
+  .jk-map { height: 320px; }
+  .jk-section-lead { font-size: 16px; }
+}
