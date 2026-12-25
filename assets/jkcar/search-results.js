@@ -26,7 +26,10 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function rootUrl(p) { return new URL(p, ROOT).href; }
+  function rootUrl(p) {
+    var href = new URL(p, ROOT).href;
+    return window.JKCAR && window.JKCAR.pageUrl ? window.JKCAR.pageUrl(href) : href;
+  }
   function fmtDate(ymd, time) {
     var d = JKCarSearch.parseYmd(ymd);
     if (!d) return ymd;
@@ -50,7 +53,10 @@
       returnDate: q.get("returnDate") || "",
       returnTime: q.get("returnTime") || "10:00"
     };
-    p.valid = !!(p.pickup && JKCarSearch.parseYmd(p.pickupDate) && JKCarSearch.parseYmd(p.returnDate) && p.returnDate >= p.pickupDate);
+    p.days = (JKCarSearch.parseYmd(p.pickupDate) && JKCarSearch.parseYmd(p.returnDate))
+      ? daysBetween(p.pickupDate, p.returnDate)
+      : 0;
+    p.valid = !!(p.pickup && p.days >= (JKCarSearch.minDays || 2));
     return p;
   }
 
@@ -144,7 +150,10 @@
     }
 
     if (!p.valid) {
-      meta.innerHTML = "<h2>Find your car</h2><p>Choose a pick-up place and your dates to see which cars are available.</p>";
+      var shortRental = p.pickup && p.days > 0 && p.days < (JKCarSearch.minDays || 2);
+      meta.innerHTML = shortRental
+        ? "<h2>Find your car</h2><p>The minimum rental is 2 days. Choose a longer period to see which cars are available.</p>"
+        : "<h2>Find your car</h2><p>Choose a pick-up place and your dates to see which cars are available.</p>";
       grid.innerHTML = "";
       return;
     }

@@ -12,6 +12,8 @@
   if (!F) return;
   var grid = document.querySelector("[data-jk-fleet-grid]");
   var slides = document.querySelector("[data-jk-fleet-slides]");
+  if (grid && grid.getAttribute("data-jk-ssr")) grid = null;
+  if (slides && slides.getAttribute("data-jk-ssr")) slides = null;
   if (!grid && !slides) { F.release(); return; }
 
   function fail(host, msg) {
@@ -19,13 +21,13 @@
   }
 
   F.load().then(function (cars) {
-    if (grid) {
+    if (grid && !grid.getAttribute("data-jk-ssr")) {
       if (!cars.length) fail(grid, "No cars available at the moment.");
       else grid.innerHTML = cars.map(function (c) {
         return '<div role="listitem" class="w-dyn-item">' + F.cardHtml(c, { heading: "h2", eager: true }) + "</div>";
       }).join("");
     }
-    if (slides) {
+    if (slides && !slides.getAttribute("data-jk-ssr")) {
       slides.innerHTML = cars.map(function (c) {
         return '<div class="car-slide w-slide"><div class="car-collection-list-wrapper w-dyn-list"><div role="list" class="car-collection-list w-dyn-items">' +
           '<div role="listitem" class="car-collection-item w-dyn-item">' + F.cardHtml(c, { heading: "h3", eager: true }) + "</div></div></div></div>";

@@ -18,6 +18,7 @@
   // Tunisia bounding box: minLon,minLat,maxLon,maxLat
   var TN_BBOX = "7.5,30.2,11.7,37.6";
   var TN_BIAS = { lat: 35.0, lon: 9.8 };
+  var MIN_DAYS = 2;
 
   var QUICK_PICKS = [
     { label: "Tunis-Carthage Airport", sub: "Tunis", type: "airport" },
@@ -353,7 +354,7 @@
     var n = ++uid;
     var today = new Date();
     var defPickup = addDays(today, 1);
-    var defReturn = addDays(today, 4);
+    var defReturn = addDays(defPickup, MIN_DAYS - 1);
     var submitLabel = options.submitLabel || tt("search.showCars");
     var placePh = tt("search.placeholder");
 
@@ -413,9 +414,14 @@
     var pickupCombo = new Combo(form.querySelector('[data-role="pickup"]'), { onChange: clearError });
     var returnCombo = new Combo(retField, { onChange: clearError });
 
+    function minReturnYmd(pickupYmd) {
+      var pickup = parseYmd(pickupYmd);
+      return pickup ? ymd(addDays(pickup, MIN_DAYS - 1)) : ymd(today);
+    }
+
     pDate.min = ymd(today);
     pDate.value = ymd(defPickup);
-    rDate.min = pDate.value;
+    rDate.min = minReturnYmd(pDate.value);
     rDate.value = ymd(defReturn);
 
     function showError(msg, field) {
@@ -445,8 +451,8 @@
       if (!same.checked) form.elements.return.focus();
     });
     pDate.addEventListener("change", function () {
-      rDate.min = pDate.value || ymd(today);
-      if (pDate.value && (!rDate.value || rDate.value < pDate.value)) rDate.value = pDate.value;
+      rDate.min = minReturnYmd(pDate.value || ymd(today));
+      if (pDate.value && (!rDate.value || rDate.value < rDate.min)) rDate.value = rDate.min;
       clearError(); updateDuration();
     });
     [rDate, pTime, rTime].forEach(function (el) {
@@ -471,6 +477,7 @@
       var s = toDateTime(v.pickupDate, v.pickupTime), e = toDateTime(v.returnDate, v.returnTime);
       if (s < new Date()) return ["The pick-up time is in the past. Choose a later time.", pTime];
       if (e <= s) return ["The return must be after the pick-up.", rDate];
+      if (days() < MIN_DAYS) return ["The minimum rental is 2 days.", rDate];
       return null;
     }
 
@@ -488,7 +495,7 @@
       if (pp && pp.lat != null) q.set("pickupGeo", pp.lat.toFixed(5) + "," + pp.lon.toFixed(5));
       if (rp && rp.lat != null) q.set("returnGeo", rp.lat.toFixed(5) + "," + rp.lon.toFixed(5));
       var onSubmit = options.onSubmit;
-      var target = SEARCH_URL + "?" + q.toString();
+      var target = (window.JKCAR && window.JKCAR.pageUrl ? window.JKCAR.pageUrl(SEARCH_URL) : SEARCH_URL) + "?" + q.toString();
       if (onSubmit) { onSubmit(target, q); } else { location.href = target; }
     });
 
@@ -504,7 +511,7 @@
           same.checked = false; retField.hidden = false;
           form.elements.return.value = p.ret; returnCombo.syncClear();
         }
-        if (p.pickupDate) { pDate.value = p.pickupDate; rDate.min = p.pickupDate; }
+        if (p.pickupDate) { pDate.value = p.pickupDate; rDate.min = minReturnYmd(p.pickupDate); }
         if (p.pickupTime) pTime.value = p.pickupTime;
         if (p.returnDate) rDate.value = p.returnDate;
         if (p.returnTime) rTime.value = p.returnTime;
@@ -513,7 +520,7 @@
     };
   }
 
-  window.JKCarSearch = { mount: mount, ymd: ymd, parseYmd: parseYmd };
+  window.JKCarSearch = { mount: mount, ymd: ymd, parseYmd: parseYmd, minDays: MIN_DAYS };
 
   function auto(force) {
     var hosts = document.querySelectorAll("[data-jkcar-search]");

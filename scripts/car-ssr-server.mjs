@@ -1,5 +1,6 @@
 /*
- * Local static server that server-renders car pages the same way the Vercel function does.
+ * Local server that server-renders car pages, the homepage, the fleet page,
+ * and the French URLs the same way the Vercel functions do.
  * Usage: node scripts/car-ssr-server.mjs
  */
 import http from "node:http";
@@ -10,6 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 const { renderCarRequest } = require("../lib/car-render.js");
+const { renderPageRequest, frenchRedirect } = require("../lib/page-render.js");
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = Number(process.env.PORT || 4173);
@@ -41,6 +43,11 @@ function isCarRequest(url) {
   return parts[0] === "car" && parts.length === 2 && parts[1] !== "view";
 }
 
+function isPageRequest(url) {
+  const pathname = url.pathname.replace(/\/+$/, "") || "/";
+  return pathname === "/" || pathname === "/car" || pathname === "/fr" || pathname.indexOf("/fr/") === 0;
+}
+
 function safeFile(urlPath) {
   const decoded = decodeURIComponent(urlPath.split("?")[0]);
   const resolved = path.normalize(path.join(ROOT, decoded));
@@ -61,13 +68,35 @@ function sendFile(res, filePath) {
   });
 }
 
+async function sendRendered(req, res, result) {
+  const headers = Object.assign({ "Content-Type": "text/html; charset=utf-8" }, result.headers || {});
+  res.writeHead(result.status, headers);
+  res.end(req.method === "HEAD" ? "" : result.html);
+}
+
 const server = http.createServer(async function (req, res) {
   const url = new URL(req.url, "http://" + (req.headers.host || "localhost"));
+  const redirect = frenchRedirect(url);
+  if (redirect) {
+    res.writeHead(301, { Location: redirect });
+    res.end();
+    return;
+  }
+
+  if (isPageRequest(url)) {
+    try {
+      if (!url.searchParams.get("path")) url.searchParams.set("path", url.pathname);
+      await sendRendered(req, res, await renderPageRequest(url));
+    } catch (err) {
+      res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Page render failed");
+    }
+    return;
+  }
+
   if (isCarRequest(url)) {
     try {
-      const result = await renderCarRequest(url);
-      res.writeHead(result.status, Object.assign({ "Content-Type": "text/html; charset=utf-8" }, result.headers));
-      res.end(req.method === "HEAD" ? "" : result.html);
+      await sendRendered(req, res, await renderCarRequest(url));
     } catch (err) {
       res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("Car render failed");

@@ -38,6 +38,12 @@
     ready: false
   };
 
+  function langFromPath() {
+    var path = location.pathname || "/";
+    if (path === "/fr" || path === "/fr/" || path.indexOf("/fr/") === 0) return "fr";
+    return null;
+  }
+
   function langFromUrl() {
     try {
       var code = new URLSearchParams(location.search).get("lang");
@@ -46,8 +52,36 @@
     return null;
   }
 
+  function englishPath(pathname) {
+    var path = pathname || "/";
+    if (path === "/fr" || path === "/fr/") return "/";
+    if (path.indexOf("/fr/") === 0) return path.slice(3) || "/";
+    return path;
+  }
+
+  function frenchPath(pathname) {
+    var path = englishPath(pathname);
+    if (!path || path === "/") return "/fr/";
+    return "/fr" + (path.charAt(path.length - 1) === "/" ? path : path + "/");
+  }
+
+  function pageUrl(href) {
+    try {
+      var url = new URL(href, location.href);
+      if (url.origin !== location.origin) return url.href;
+      if (!langFromPath()) return url.href;
+      if (url.pathname === "/fr" || url.pathname.indexOf("/fr/") === 0) return url.href;
+      if (url.pathname.indexOf("/assets/") === 0 || url.pathname.indexOf("/api/") === 0) return url.href;
+      url.pathname = frenchPath(url.pathname);
+      return url.href;
+    } catch (e) {
+      return href;
+    }
+  }
+
   function syncLangUrl(code) {
     if (window.JKCAR_FORCE_LANG) return;
+    if (langFromPath()) return;
     try {
       var url = new URL(location.href);
       if (code === "en") url.searchParams.delete("lang");
@@ -61,8 +95,10 @@
   try {
     var savedLang = localStorage.getItem(STORAGE_LANG);
     var savedCur = localStorage.getItem(STORAGE_CUR);
+    var pathLang = langFromPath();
     var urlLang = langFromUrl();
-    if (urlLang) state.lang = urlLang;
+    if (pathLang) state.lang = pathLang;
+    else if (urlLang) state.lang = urlLang;
     else if (savedLang && LANGS.some(function (l) { return l.code === savedLang; })) state.lang = savedLang;
     else {
       var nav = (navigator.language || "en").slice(0, 2).toLowerCase();
@@ -122,7 +158,7 @@
 
   async function loadDict(lang) {
     try {
-      var res = await fetch(new URL("locales/" + lang + ".json", ASSET_BASE).href + "?v=4", { cache: "no-cache" });
+      var res = await fetch(new URL("locales/" + lang + ".json", ASSET_BASE).href + "?v=9", { cache: "no-cache" });
       if (!res.ok) throw new Error(String(res.status));
       state.dict = await res.json();
       if (lang === "en") window.JKCAR_I18N_EN = state.dict;
@@ -193,7 +229,7 @@
       "Affordable pricing": "home.f3Title",
       "Enjoy competitive rates with no hidden fees. Rent the perfect car without breaking the bank.": "home.f3Body",
       "Hammamet office hours": "home.f4Title",
-      "The Hammamet office is open Monday to Saturday, 8:00 AM to 8:00 PM, and Sunday, 9:00 AM to 6:00 PM. Call +216 72 123 456 or +216 98 765 432.": "home.f4Body",
+      "The Hammamet office is open Monday to Saturday, 8:00 AM to 8:00 PM, and Sunday, 9:00 AM to 6:00 PM. Call +216 22 349 888.": "home.f4Body",
       "Where JK Car operates": "home.areaTitle",
       "JK Car is based at Avenue Habib Bourguiba, Hammamet 8050, Tunisia. The search form offers pick-up in Hammamet, at Enfidha-Hammamet Airport, Tunis-Carthage Airport, and Monastir Airport, and in Tunis, Sousse, Djerba, and Sfax. You can also search other places in Tunisia.": "home.areaBody",
       "Our rental car collection": "home.fleetTitle",
@@ -212,13 +248,59 @@
       "Can I return the car at a different place?": "faq.q3",
       'Yes. You can return the car at a different place in Tunisia. In the search box, untick “Return the car at the same location” and choose another return place.': "faq.a3",
       "How is the rental price calculated?": "faq.q4",
-      "The rental price is the daily price of the car multiplied by the number of rental days, counting the pick-up day and the return day. The total for your dates is shown with each available car.": "faq.a4",
+      "The rental price is the daily price of the car multiplied by the number of rental days, counting the pick-up day and the return day. The minimum rental is 2 days. The total for your dates is shown with each available car.": "faq.a4",
+      "What is the minimum rental period?": "faq.q18",
+      "The minimum rental is 2 days. The rental price counts the pick-up day and the return day.": "faq.a18",
       "Are your cars manual or automatic?": "faq.q5",
       "Every car in the JK Car fleet has a manual gearbox.": "faq.a5",
       "Why does a car show as not available?": "faq.q6",
       "A car shows as not available when it is already booked for part of the dates you selected. Try other dates, or choose one of the other cars available for your period.": "faq.a6",
-      "Insurance, extra drivers, minimum age or travelling abroad?": "faq.q7",
+      "Insurance, extra drivers or travelling abroad?": "faq.q7",
       "These conditions depend on the car and the rental. Contact us before you book and we will confirm everything for your dates.": "faq.a7",
+      "A valid driving licence is required to rent a car.": "car.licenceRule",
+      "Full payment is due at booking.": "car.payRule",
+      "Terms & conditions": "terms.title",
+      "Last updated: 25 December 2026": "terms.updated",
+      "Introduction": "terms.introTitle",
+      "These terms apply to car rental bookings with JK Car in Hammamet, Tunisia. JK Car is at Avenue Habib Bourguiba, Hammamet 8050, Tunisia.": "terms.intro",
+      "Booking": "terms.bookingTitle",
+      "You book with the search box on the homepage. Choose your pick-up and return places in Tunisia, then your dates and times.": "terms.booking",
+      "The minimum rental is 2 days. The rental price is the daily price of the car multiplied by the number of rental days, counting the pick-up day and the return day.": "terms.price",
+      "Full payment is due at booking.": "terms.pay",
+      "Driver": "terms.driverTitle",
+      "A valid driving licence is required to rent a car.": "terms.licence",
+      "You also need a valid ID. Bring both when you pick up the car.": "terms.id",
+      "Pickup and return": "terms.pickupTitle",
+      "You can pick up a JK Car rental at places listed in the search box, including Hammamet, Enfidha-Hammamet Airport, and Tunis-Carthage Airport.": "terms.pickup",
+      "You can return the car at a different place in Tunisia.": "terms.return",
+      "Every car in the JK Car fleet has a manual gearbox.": "terms.gearbox",
+      "Insurance": "terms.insuranceTitle",
+      "All rentals include basic insurance, covering third-party liability.": "terms.insurance",
+      "Optional coverage, such as Collision Damage Waiver (CDW) and Personal Accident Insurance (PAI), can be purchased at an additional cost.": "terms.cover",
+      "In the event of an accident, the renter may be liable for an excess fee unless additional coverage has been purchased.": "terms.excess",
+      "Cancellation": "terms.cancelTitle",
+      "Cancellations made at least 24 hours before the pick-up time are eligible for a full refund.": "terms.cancelFree",
+      "If the cancellation is made less than 24 hours before the pick-up time, a one-day rental fee will be charged.": "terms.cancelLate",
+      "Failure to collect the car without prior notification will result in the full booking fee being charged.": "terms.noShow",
+      "Deposit and fuel": "terms.depositTitle",
+      "JK Car does not publish a deposit amount on this website. Contact JK Car before you book to confirm the deposit.": "terms.deposit",
+      "JK Car does not publish a fuel policy on this website. Ask the agency at pickup how the car should be returned.": "terms.fuel",
+      "Other drivers and travel outside Tunisia": "terms.otherTitle",
+      "An extra driver depends on the car and the rental. Contact JK Car before you book and confirm whether another driver can be added for your dates.": "terms.extra",
+      "JK Car does not publish a rule that allows or refuses a trip to Libya. Travel outside Tunisia depends on the car and the rental. Contact JK Car before you book and ask for your dates.": "terms.abroad",
+      "Contact": "terms.contactTitle",
+      "Call +216 22 349 888 or email contact@carrentalhammamet.com. The office is open Monday to Saturday, 8:00 AM to 8:00 PM, and Sunday, 9:00 AM to 6:00 PM.": "terms.contact",
+      "Privacy policy": "privacy.title",
+      "Last updated: 25 December 2026": "privacy.updated",
+      "Information you give JK Car": "privacy.collectTitle",
+      "The booking form asks for your full name, email, WhatsApp number, nationality, date of birth, and ID or passport number. A car booking also asks for your driving licence number.": "privacy.booking",
+      "The contact form asks for your name, email address, phone number, and message.": "privacy.contactForm",
+      "The newsletter form asks for an email address.": "privacy.newsletter",
+      "How JK Car uses this information": "privacy.useTitle",
+      "JK Car uses booking details to confirm the reservation and to contact you about the pickup, the return, or the booking.": "privacy.use",
+      "Questions about your information": "privacy.askTitle",
+      "To ask about information you sent to JK Car, call +216 22 349 888 or email contact@carrentalhammamet.com. The office is at Avenue Habib Bourguiba, Hammamet 8050, Tunisia.": "privacy.ask",
+      "Review your quote, enter your details and confirm. Full payment is due at booking.": "booking.lead",
       "Where can I pick up a JK Car rental?": "faq.q17",
       "You can pick up a JK Car rental at places listed in the search box, including Hammamet, Enfidha-Hammamet Airport, and Tunis-Carthage Airport.": "faq.a17",
       "Can I pick up the car at Enfidha-Hammamet or Tunis-Carthage airport?": "faq.q8",
@@ -228,11 +310,11 @@
       "Is insurance included?": "faq.q10",
       "Every rental includes basic insurance covering third-party liability, according to the car pages. Optional cover, such as a collision damage waiver or personal accident insurance, can be added at an extra cost. Confirm the cover for your car before you book.": "faq.a10",
       "What deposit do you take?": "faq.q11",
-      "JK Car does not publish a deposit amount on this website. The booking page says you pay at the agency when you pick up the car. The car page terms say full payment is required at booking. Contact JK Car before you book to confirm the deposit and the payment method.": "faq.a11",
+      "Full payment is due at booking. JK Car does not publish a deposit amount on this website. Contact JK Car before you book to confirm the deposit.": "faq.a11",
       "What is the fuel policy?": "faq.q12",
       "JK Car does not publish a fuel policy on this website. Ask the agency at pickup how the car should be returned.": "faq.a12",
       "What is the minimum driver age?": "faq.q13",
-      "JK Car does not publish one minimum driver age for every car on this website. Contact JK Car before you book and confirm the age rule for the car you want.": "faq.a13",
+      "You need a valid driving licence. That is the driver requirement.": "faq.a13",
       "Can someone else drive the car?": "faq.q14",
       "An extra driver depends on the car and the rental. Contact JK Car before you book and confirm whether another driver can be added for your dates.": "faq.a14",
       "Are cars available in every season?": "faq.q15",
@@ -284,6 +366,8 @@
       "Embracing technology to provide seamless booking and rental experiences.": "about.v4Body",
       "Pickup places": "about.coverageTitle",
       "The search form accepts pick-up places across Tunisia. The office is in Hammamet.": "about.coverageLead",
+      "Rental cars in Hammamet": "fleet.hero",
+      "Daily prices in Tunisian dinars for every car in the Hammamet fleet.": "fleet.lead",
       Cars: "fleet.hero",
       Excursions: "excursions.hero",
       "Explore the rich heritage and stunning landscapes of Tunisia with our curated excursions.": "excursions.lead",
@@ -334,8 +418,8 @@
       "Animal Shows": "tour.friguia-zoo-park.h2",
       "Interactive Exhibits": "tour.friguia-zoo-park.h3",
       Playgrounds: "tour.friguia-zoo-park.h4",
-      "Airport transfers": "transfers.hero",
-      "Reliable and comfortable airport pickup and drop-off services across Tunisia.": "transfers.lead",
+      "Airport transfers from Enfidha-Hammamet and Tunis-Carthage": "transfers.hero",
+      "Fixed-price transfers to Hammamet from Enfidha-Hammamet airport and Tunis-Carthage airport. Monastir transfers are also available.": "transfers.lead",
       "Our transfer rates": "transfers.ratesTitle",
       "Tunis-Carthage Airport": "transfers.tunis",
       "Enfidha-Hammamet Airport": "transfers.enfidha",
@@ -555,6 +639,21 @@
   async function setLang(code) {
     if (!LANGS.some(function (l) { return l.code === code; })) return;
     if (window.JKCAR_FORCE_LANG) return;
+    try {
+      var url = new URL(location.href);
+      url.searchParams.delete("lang");
+      if (code === "fr" && !langFromPath()) {
+        url.pathname = frenchPath(url.pathname);
+        location.assign(url.pathname + url.search + url.hash);
+        return;
+      }
+      if (code !== "fr" && langFromPath()) {
+        url.pathname = englishPath(url.pathname);
+        if (code !== "en") url.searchParams.set("lang", code);
+        location.assign(url.pathname + url.search + url.hash);
+        return;
+      }
+    } catch (e) {}
     state.lang = code;
     try { localStorage.setItem(STORAGE_LANG, code); } catch (e) {}
     syncLangUrl(code);
@@ -571,6 +670,15 @@
   }
 
   async function boot() {
+    if (!window.JKCAR_FORCE_LANG && state.lang === "fr" && !langFromPath()) {
+      try {
+        var frenchUrl = new URL(location.href);
+        frenchUrl.pathname = frenchPath(frenchUrl.pathname);
+        frenchUrl.searchParams.delete("lang");
+        location.replace(frenchUrl.pathname + frenchUrl.search + frenchUrl.hash);
+        return;
+      } catch (e) {}
+    }
     await Promise.all([loadDict(state.lang), loadRates(false)]);
     state.ready = true;
     if (!window.JKCAR_FORCE_LANG) {
@@ -593,6 +701,7 @@
     getCurrency: function () { return state.currency; },
     getRates: function () { return Object.assign({}, state.rates); },
     setLang: setLang,
+    pageUrl: pageUrl,
     setCurrency: setCurrency,
     refreshLocale: refresh,
     ready: function () { return state.ready; },

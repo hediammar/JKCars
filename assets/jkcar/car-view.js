@@ -30,7 +30,7 @@
   function notFound(message) {
     root.style.visibility = "visible";
     root.innerHTML = '<div class="w-layout-blockcontainer container w-container"><div class="jk-empty" style="text-align:center;padding:80px 0">' +
-      "<h2>" + esc(message) + '</h2><p><a href="' + esc(new URL("/car/", location.href).href) + '">See all our cars</a></p></div></div>';
+      "<h2>" + esc(message) + '</h2><p><a href="' + esc(window.JKCAR && window.JKCAR.pageUrl ? window.JKCAR.pageUrl("/car/") : "/car/") + '">See all our cars</a></p></div></div>';
   }
 
   /** "You may also like": the two cars that follow this one in the fleet order */

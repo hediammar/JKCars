@@ -11,9 +11,9 @@ const ORIGIN = "https://www.carrentalhammamet.com";
 const OUT = path.join(ROOT, "sitemap.xml");
 
 const STATIC_PAGES = [
-  { loc: "/", file: "index.html" },
+  { loc: "/", file: "templates/home-view.html" },
   { loc: "/about/", file: "about/index.html" },
-  { loc: "/car/", file: "car/index.html" },
+  { loc: "/car/", file: "templates/fleet-view.html" },
   { loc: "/contact/", file: "contact/index.html" },
   { loc: "/faqs/", file: "faqs/index.html" },
   { loc: "/excursions/", file: "excursions/index.html" },
@@ -70,11 +70,22 @@ function urlEntry(loc, lastmod) {
 }
 
 const cars = await loadCars();
+function frenchLoc(loc) {
+  return loc === "/" ? "/fr/" : "/fr" + loc;
+}
+
 const entries = STATIC_PAGES.map(function (page) {
   return urlEntry(page.loc, fileDay(page.file));
 });
 for (const car of cars) {
   entries.push(urlEntry("/car/" + car.slug + "/", day(car.updated_at)));
+}
+const englishCount = entries.length;
+STATIC_PAGES.forEach(function (page) {
+  entries.push(urlEntry(frenchLoc(page.loc), fileDay(page.file)));
+});
+for (const car of cars) {
+  entries.push(urlEntry(frenchLoc("/car/" + car.slug + "/"), day(car.updated_at)));
 }
 
 const xml = [
@@ -86,5 +97,5 @@ const xml = [
 ].join("\n");
 
 fs.writeFileSync(OUT, xml);
-console.log("Wrote " + entries.length + " URLs to sitemap.xml");
+console.log("Wrote " + entries.length + " URLs to sitemap.xml (" + englishCount + " English)");
 for (const car of cars) console.log("car " + car.slug);

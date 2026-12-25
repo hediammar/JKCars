@@ -2,15 +2,65 @@
 
 JK Car is a car rental agency in Hammamet, Tunisia.
 
+## Business
+
+- Name: JK Car
 - Website: https://www.carrentalhammamet.com/
+- French website: https://www.carrentalhammamet.com/fr/
 - Address: Avenue Habib Bourguiba, Hammamet 8050, Tunisia
-- Phone: +216 72 123 456, +216 98 765 432
-- Email: info@jkcars.tn
+- Phone: +216 22 349 888
+- Email: contact@carrentalhammamet.com
 - Hours: Monday to Saturday, 8:00 AM to 8:00 PM; Sunday, 9:00 AM to 6:00 PM
+
+## Rental facts
+
+- Minimum rental: 2 days
+- Price: the daily price of the car multiplied by the number of rental days, counting the pick-up day and the return day
+- Daily prices in Tunisian dinars are listed on the rental cars pages
+- Gearbox: every car in the JK Car fleet has a manual gearbox
+- Documents: a valid driver’s license and a valid ID
+- Driver requirement: a valid driving licence
+- Payment: full payment is due at booking
+- Booking: use the search box, choose pick-up and return places in Tunisia, then dates and times
+- One-way return: the car can be returned at a different place in Tunisia
+
+## Pickup places
+
+The Hammamet office is at Avenue Habib Bourguiba. The search form offers pick-up in Hammamet, at Enfidha-Hammamet Airport, Tunis-Carthage Airport, and Monastir Airport, and in Tunis, Sousse, Djerba, and Sfax. Other places in Tunisia can also be searched.
+
+## Airport transfers
+
+Airport transfers are a separate JK Car service with fixed prices per transfer. A sedan is for 1-3 passengers. A 7-seat vehicle adds 60 DT from 4 passengers. Two sedans are used from 7 passengers.
+
+- Tunis-Carthage Airport: 150 DT
+- Enfidha-Hammamet Airport: 110 DT
+- Monastir Airport: 200 DT
 
 ## Pages
 
 - Rental cars: https://www.carrentalhammamet.com/car/
+- French rental cars: https://www.carrentalhammamet.com/fr/car/
 - FAQ: https://www.carrentalhammamet.com/faqs/
+- French FAQ: https://www.carrentalhammamet.com/fr/faqs/
 - Contact: https://www.carrentalhammamet.com/contact/
 - Airport transfers: https://www.carrentalhammamet.com/airport-transfers/
+- French airport transfers: https://www.carrentalhammamet.com/fr/airport-transfers/
+- About: https://www.carrentalhammamet.com/about/
+
+## Français
+
+JK Car est une agence de location de voiture à Hammamet, en Tunisie.
+
+- Adresse : Avenue Habib Bourguiba, Hammamet 8050, Tunisie
+- Téléphone : +216 22 349 888
+- E-mail : contact@carrentalhammamet.com
+- Horaires : du lundi au samedi, 8h00 à 20h00 ; le dimanche, 9h00 à 18h00
+- Location minimale : 2 jours
+- Prix : le prix journalier multiplié par le nombre de jours, en comptant le jour de prise en charge et le jour de retour
+- Toutes les voitures de la flotte ont une boîte manuelle
+- Condition du conducteur : un permis de conduire valide
+- Paiement : le paiement intégral est dû à la réservation
+- Transfert Tunis-Carthage : 150 DT
+- Transfert Enfidha-Hammamet : 110 DT
+- Transfert Monastir : 200 DT
+- Site français : https://www.carrentalhammamet.com/fr/

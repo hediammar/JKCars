@@ -1,5 +1,25 @@
 {
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "lang", "value": "fr" }],
+      "destination": "/fr/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "query", "key": "lang", "value": "fr" }],
+      "destination": "/fr/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
+    { "source": "/", "destination": "/api/page?path=/" },
+    { "source": "/car", "destination": "/api/page?path=/car/" },
+    { "source": "/car/", "destination": "/api/page?path=/car/" },
+    { "source": "/fr", "destination": "/api/page?path=/fr/" },
+    { "source": "/fr/", "destination": "/api/page?path=/fr/" },
+    { "source": "/fr/:path*", "destination": "/api/page?path=/fr/:path*" },
     { "source": "/car/view", "destination": "/api/car" },
     { "source": "/car/view/", "destination": "/api/car" },
     { "source": "/car/:slug", "destination": "/api/car?slug=:slug" },
@@ -28,6 +48,9 @@
   "functions": {
     "api/car.js": {
       "includeFiles": "{templates/car-view.html,404/index.html,assets/jkcar/config.js,lib/car-render.js}"
+    },
+    "api/page.js": {
+      "includeFiles": "{templates/**,404/**,about/**,contact/**,faqs/**,excursions/**,airport-transfers/**,terms-conditions/**,privacy-policy/**,search/**,booking/**,assets/jkcar/config.js,assets/jkcar/locales/**,assets/jkcar/i18n.js,lib/**}"
     }
   }
 }

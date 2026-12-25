@@ -1,7 +1,7 @@
 /*
  * JK Car - booking onboarding ("Complete Booking").
  * URL params come from the car / excursion / transfer quote forms.
- * Steps: 1 summary → 2 your details → 3 pay at agency → 4 confirmation.
+ * Steps: 1 summary → 2 your details → 3 payment due at booking → 4 confirmation.
  * When config.js has Supabase keys, the reservation is written to the matching table.
  */
 (function () {
@@ -43,7 +43,10 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function rootUrl(p) { return new URL(p, ROOT).href; }
+  function rootUrl(p) {
+    var href = new URL(p, ROOT).href;
+    return window.JKCAR && window.JKCAR.pageUrl ? window.JKCAR.pageUrl(href) : href;
+  }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function parseYmd(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
@@ -141,7 +144,7 @@
 
   function quoteValid(d) {
     if (!d) return false;
-    if (d.type === "car") return !!(d.carId && d.pickupDate && d.returnDate && d.pickup && d.total > 0);
+    if (d.type === "car") return !!(d.carId && d.pickupDate && d.returnDate && d.pickup && d.total > 0 && d.days >= 2);
     if (d.type === "excursion") return !!(d.excursionId && d.date && d.total > 0);
     if (d.type === "airport-transfer") return !!(d.airport && d.date && d.place && d.total > 0);
     return false;
@@ -352,11 +355,9 @@
         '<div class="jk-book-panel" data-step="3"><h2>Payment information</h2>' +
         '<div class="jk-pay-card">' +
         '<div class="jk-pay-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>' +
-        "<div><h3>Pay at agency</h3>" +
-        "<p>Pay in cash or by card when you pick up. No online payment is required now.</p>" +
-        "<ul><li><b>Payment methods:</b> Cash or card</li>" +
-        "<li><b>Location:</b> Our agency office in Hammamet</li>" +
-        "<li><b>Note:</b> Bring a valid ID and your driver's license</li></ul></div></div>" +
+        "<div><h3>" + esc(t("booking.payTitle")) + "</h3>" +
+        "<p>" + esc(t("booking.payBody")) + "</p>" +
+        "<ul><li><b>" + esc(t("booking.payNoteLabel")) + ":</b> " + esc(t("booking.payNote")) + "</li></ul></div></div>" +
         '<div class="jk-pay-total" style="margin-top:16px"><div>' + esc(t("money.total")) + "<small>" + esc(t("money.toPayAtPickup")) + "</small></div><strong>" + money(data.total) + "</strong></div>" +
         (state.error ? '<p class="jk-error" role="alert" style="margin-top:16px">' + esc(state.error) + "</p>" : "") +
         '<div class="jk-book-actions">' +
@@ -374,7 +375,7 @@
       "<p>Your reservation is confirmed. We look forward to welcoming you.</p>" +
       '<div class="jk-confirm-id"><span>Booking ID</span><b>' + esc(state.bookingId) + "</b></div>" +
       '<div class="jk-confirm-note is-ok">' +
-      "A confirmation will be sent to <b>" + esc(state.email) + "</b>. Payment: pay at the agency. Please bring a valid ID." +
+      "A confirmation will be sent to <b>" + esc(state.email) + "</b>. " + esc(t("booking.payBody")) + " Please bring a valid driving licence." +
       "</div>" +
       '<div class="jk-confirm-actions">' +
       '<a class="jk-btn-ghost" href="' + rootUrl("") + '" style="text-decoration:none;display:inline-flex;align-items:center">Back to home</a>' +

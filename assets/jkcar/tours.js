@@ -133,7 +133,7 @@
     Object.keys(params).forEach(function (k) {
       if (params[k] != null && params[k] !== "") url.searchParams.set(k, params[k]);
     });
-    location.href = url.href;
+    location.href = window.JKCAR && window.JKCAR.pageUrl ? window.JKCAR.pageUrl(url.href) : url.href;
   }
 
   // Shared contact block: name, email, WhatsApp (flag + searchable code + number), optional notes

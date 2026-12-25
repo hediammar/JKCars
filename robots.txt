@@ -34,3 +34,6 @@ Disallow: /admin/
 Disallow: /admin
 
 Sitemap: https://www.carrentalhammamet.com/sitemap.xml
+
+# Answer engines can read the published JK Car facts at:
+# https://www.carrentalhammamet.com/llms.txt

@@ -145,6 +145,11 @@
         return;
       }
       var days = daysBetween(c.from, c.to);
+      if (days < (window.JKCarSearch && JKCarSearch.minDays ? JKCarSearch.minDays : 2)) {
+        errEl.hidden = false;
+        errEl.textContent = "The minimum rental is 2 days.";
+        return;
+      }
       var total = days * car.price;
       var q = new URLSearchParams({
         type: "car",
@@ -163,7 +168,8 @@
       });
       if (params.get("pickupGeo")) q.set("pickupGeo", params.get("pickupGeo"));
       if (params.get("returnGeo")) q.set("returnGeo", params.get("returnGeo"));
-      location.href = new URL("booking/", ROOT).href + "?" + q.toString();
+      var bookingUrl = new URL("booking/", ROOT).href;
+      location.href = (window.JKCAR && window.JKCAR.pageUrl ? window.JKCAR.pageUrl(bookingUrl) : bookingUrl) + "?" + q.toString();
     });
   }
 
