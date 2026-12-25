@@ -7,9 +7,9 @@
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/:path((?!fr(?:/|$)).*)",
       "has": [{ "type": "query", "key": "lang", "value": "fr" }],
-      "destination": "/fr/:path*",
+      "destination": "/fr/:path",
       "permanent": true
     }
   ],
@@ -19,7 +19,7 @@
     { "source": "/car/", "destination": "/api/page?path=/car/" },
     { "source": "/fr", "destination": "/api/page?path=/fr/" },
     { "source": "/fr/", "destination": "/api/page?path=/fr/" },
-    { "source": "/fr/:path*", "destination": "/api/page?path=/fr/:path*" },
+    { "source": "/fr/:path(.*)", "destination": "/api/page?path=/fr/:path" },
     { "source": "/car/view", "destination": "/api/car" },
     { "source": "/car/view/", "destination": "/api/car" },
     { "source": "/car/:slug", "destination": "/api/car?slug=:slug" },
